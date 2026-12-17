@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-open-recordings"
+description = "Enables the open_recordings command without any pre-configured scope."
+commands.allow = ["open_recordings"]
+
+[[permission]]
+identifier = "deny-open-recordings"
+description = "Denies the open_recordings command without any pre-configured scope."
+commands.deny = ["open_recordings"]

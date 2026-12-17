@@ -1,0 +1,90 @@
+[
+  {
+    "id": "original",
+    "label": "Original",
+    "look": {}
+  },
+  {
+    "id": "vivid",
+    "label": "Vivid",
+    "look": {
+      "contrast": 1.12,
+      "saturation": 1.35
+    }
+  },
+  {
+    "id": "warm",
+    "label": "Warm",
+    "look": {
+      "warmth": 0.5,
+      "saturation": 1.05
+    }
+  },
+  {
+    "id": "cool",
+    "label": "Cool",
+    "look": {
+      "warmth": -0.45,
+      "contrast": 1.04
+    }
+  },
+  {
+    "id": "mono",
+    "label": "Mono",
+    "look": {
+      "saturation": 0,
+      "contrast": 1.1
+    }
+  },
+  {
+    "id": "vintage",
+    "label": "Vintage",
+    "look": {
+      "sepia": 0.45,
+      "contrast": 0.9,
+      "brightness": 1.05,
+      "vignette": 0.5,
+      "grain": 0.35
+    }
+  },
+  {
+    "id": "cinematic",
+    "label": "Cinematic",
+    "look": {
+      "contrast": 1.18,
+      "saturation": 0.85,
+      "warmth": 0.12,
+      "vignette": 0.35
+    }
+  },
+  {
+    "id": "fade",
+    "label": "Fade",
+    "look": {
+      "contrast": 0.82,
+      "brightness": 1.06,
+      "saturation": 0.85
+    }
+  },
+  {
+    "id": "noir",
+    "label": "Noir",
+    "look": {
+      "saturation": 0,
+      "contrast": 1.35,
+      "vignette": 0.6,
+      "grain": 0.3
+    }
+  },
+  {
+    "id": "vhs",
+    "label": "VHS",
+    "look": {
+      "saturation": 1.2,
+      "chroma": 0.7,
+      "grain": 0.55,
+      "blur": 0.08,
+      "contrast": 0.95
+    }
+  }
+]

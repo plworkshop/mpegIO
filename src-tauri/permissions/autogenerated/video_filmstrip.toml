@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-video-filmstrip"
+description = "Enables the video_filmstrip command without any pre-configured scope."
+commands.allow = ["video_filmstrip"]
+
+[[permission]]
+identifier = "deny-video-filmstrip"
+description = "Denies the video_filmstrip command without any pre-configured scope."
+commands.deny = ["video_filmstrip"]

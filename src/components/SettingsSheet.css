@@ -1,0 +1,413 @@
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--backdrop);
+  backdrop-filter: blur(2px);
+}
+
+.sheet {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 21;
+  width: min(380px, calc(100vw - 16px));
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-radius: 18px;
+  background: var(--bg-1);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    -24px 0 60px -20px rgba(var(--shadow), calc(0.8 * var(--shadow-k)));
+  overflow: hidden;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 14px 8px 20px;
+}
+
+.sheet-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.sheet-body {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 4px 20px 20px;
+  overflow-y: auto;
+}
+
+.setting-group {
+  display: grid;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.setting-group:last-child {
+  border-bottom: 0;
+}
+
+.setting-group h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.folder-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-2);
+  color: var(--text-2);
+}
+
+.folder-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.folder-text strong {
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.folder-text span {
+  font-size: 12px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.setting-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.setting-toggle {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+}
+
+.setting-toggle[data-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.setting-toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.setting-text {
+  display: grid;
+  gap: 3px;
+}
+
+.setting-label {
+  font-weight: 550;
+}
+
+.setting-detail {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* Same switch as the studio's batch toggle. */
+.setting-toggle .toggle-track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: background 160ms;
+}
+
+.setting-toggle .toggle-track span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), background 160ms;
+}
+
+.setting-toggle input:checked + .toggle-track {
+  background: rgba(255, 90, 31, 0.35);
+}
+
+.setting-toggle input:checked + .toggle-track span {
+  transform: translateX(14px);
+  background: var(--accent);
+}
+
+.setting-toggle input:focus-visible + .toggle-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.about p,
+.setting-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-3);
+}
+
+/* Title bar settings button */
+.titlebar-actions {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.titlebar-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 100%;
+  color: var(--text-2);
+  transition: color 140ms, background 140ms;
+}
+
+.titlebar-button:hover {
+  color: var(--text-1);
+  background: var(--bg-2);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--sunken);
+}
+
+.segment {
+  position: relative;
+  padding: 7px 0;
+  border-radius: 8px;
+  font-weight: 550;
+  color: var(--text-2);
+}
+
+.segment[aria-checked="true"] {
+  color: var(--text-1);
+}
+
+.segment-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: var(--bg-1);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 1px 3px rgba(var(--shadow), calc(0.4 * var(--shadow-k)));
+}
+
+.segment-label {
+  position: relative;
+}
+
+/* About: who makes mpegIO, and a way to support it. */
+.about-maker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 90, 31, 0.08), rgba(255, 90, 31, 0.03));
+  box-shadow: inset 0 0 0 1px rgba(255, 90, 31, 0.22);
+}
+
+.about-text {
+  display: grid;
+  gap: 2px;
+}
+
+.about-by {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-1);
+}
+
+.about-link svg {
+  color: var(--text-3);
+  transition: color 140ms, transform 140ms;
+}
+
+.about-link:hover svg {
+  color: var(--accent);
+  transform: translate(1px, -1px);
+}
+
+.donate-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  padding: 8px 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: 0 6px 18px -8px var(--accent-glow);
+  transition: transform 140ms, box-shadow 140ms;
+}
+
+.donate-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -8px var(--accent-glow);
+}
+
+.about-note {
+  margin: 10px 0 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+/* ---------- integrated look: a glass panel docked between the title bar and the status bar,
+   built like the studio panel; each group a soft card ---------- */
+.sheet-backdrop {
+  top: var(--titlebar-h);
+  bottom: var(--statusbar-h);
+  background: rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(3px) saturate(0.9);
+}
+
+[data-theme="light"] .sheet-backdrop {
+  background: rgba(24, 24, 22, 0.06);
+}
+
+.sheet {
+  top: calc(var(--titlebar-h) + 8px);
+  bottom: calc(var(--statusbar-h) + 8px);
+  right: 10px;
+  width: min(392px, calc(100vw - 20px));
+  border-radius: var(--radius-m);
+  background:
+    linear-gradient(180deg, rgba(var(--ink), 0.035), transparent 120px),
+    var(--glass);
+  backdrop-filter: blur(22px) saturate(1.15);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 60px -24px rgba(var(--shadow), calc(0.85 * var(--shadow-k)));
+}
+
+.sheet-head {
+  padding: 14px 10px 10px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sheet-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* A small orange mark, as on the app's other surfaces. */
+.sheet-head h2::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.sheet-body {
+  gap: 10px;
+  padding: 12px 12px 16px;
+}
+
+.setting-group {
+  gap: 12px;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(var(--ink), 0.025);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.setting-group:last-child {
+  border: 0;
+}
+
+.setting-group h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.folder-card {
+  background: var(--sunken-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* About sits on the panel itself, not in a card. */
+.setting-group.about {
+  background: transparent;
+  box-shadow: none;
+  padding: 6px 4px 0;
+}
+
+/* Buttons in the sheet look the same whether or not a studio (which also styles .chip) has loaded. */
+.sheet .chip {
+  padding: 7px 13px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-1);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: color 140ms, box-shadow 140ms, background 140ms;
+}
+
+.sheet .chip:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px rgba(255, 90, 31, 0.45);
+}
+
+.sheet .chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.titlebar-button[aria-pressed="true"] {
+  color: var(--accent);
+  background: rgba(255, 90, 31, 0.1);
+}

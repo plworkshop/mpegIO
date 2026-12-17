@@ -1,0 +1,39 @@
+{
+  "name": "mpegio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "audit:js": "npm audit && npm audit signatures",
+    "setup": "node scripts/fetch-ffmpeg.mjs",
+    "installer-hooks": "node scripts/gen-installer-hooks.mjs",
+    "build:app": "tauri build --config src-tauri/tauri.cli.conf.json",
+    "build:signed": "tauri build --config src-tauri/tauri.cli.conf.json --config src-tauri/tauri.signing.conf.json",
+    "release": "node scripts/release.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@tauri-apps/api": "2.13.0",
+    "lucide-react": "1.88.0",
+    "motion": "15.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

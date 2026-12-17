@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-session-summary"
+description = "Enables the session_summary command without any pre-configured scope."
+commands.allow = ["session_summary"]
+
+[[permission]]
+identifier = "deny-session-summary"
+description = "Denies the session_summary command without any pre-configured scope."
+commands.deny = ["session_summary"]

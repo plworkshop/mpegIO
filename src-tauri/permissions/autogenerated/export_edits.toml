@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-edits"
+description = "Enables the export_edits command without any pre-configured scope."
+commands.allow = ["export_edits"]
+
+[[permission]]
+identifier = "deny-export-edits"
+description = "Denies the export_edits command without any pre-configured scope."
+commands.deny = ["export_edits"]

@@ -1,0 +1,191 @@
+/* Design tokens — see docs/DESIGN.md. Dark is the default; [data-theme="light"] overrides. */
+:root {
+  --bg-0: #0a0a0b;
+  --bg-1: #111113;
+  --bg-2: #18181b;
+  /* "ink" = the foreground color as an RGB triplet, for hairlines and tints */
+  --ink: 255, 255, 255;
+  --line: rgba(var(--ink), 0.07);
+  --line-strong: rgba(var(--ink), 0.14);
+  --text-1: #f5f5f4;
+  --text-2: #a3a3a8;
+  --text-3: #5e5e66;
+  --accent: #ff5a1f;
+  --accent-hot: #ff7a3d;
+  --accent-text: #ff6a2c;
+  --accent-glow: rgba(255, 90, 31, 0.35);
+  --on-accent: #160700;
+  --ok: #c6ff3d;
+  --ok-rgb: 198, 255, 61;
+  --on-ok: #0c1400;
+  --danger: #ff6b6b;
+
+  --shadow: 0, 0, 0;
+  --shadow-k: 1;
+  --backdrop: rgba(0, 0, 0, 0.45);
+  --sunken: rgba(0, 0, 0, 0.35);
+  --sunken-soft: rgba(0, 0, 0, 0.2);
+  --glass: rgba(17, 17, 19, 0.85);
+  --stage: #0d0d0f;
+  --card-top: #1a1a1d;
+  --card-bottom: #131315;
+  --node-hover: #141417;
+  --node-selected: #17120f;
+  --drawer-top: #22140d;
+  --drawer-bottom: #1a110c;
+  --drawer-hover-top: #2c180d;
+  --drawer-hover-bottom: #22130b;
+  --drawer-hover-text: #fff3ec;
+  --particle: #ffa47a;
+  --comet: #ffd2b8;
+
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 28px;
+
+  --font-ui: "Geist Variable", "Segoe UI Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+
+  --titlebar-h: 40px;
+  --statusbar-h: 28px;
+
+  color-scheme: dark;
+  /* stage background */
+  --ambient-a: 0.045;
+  --toplight-a: 0.035;
+  --dot-a: 0.09;
+}
+
+:root[data-theme="light"] {
+  --bg-0: #d8d8d5;
+  --bg-1: #e6e6e3;
+  --bg-2: #cdcdc9;
+  --ink: 24, 24, 22;
+  --line: rgba(var(--ink), 0.1);
+  --line-strong: rgba(var(--ink), 0.18);
+  --text-1: #1a1a18;
+  --text-2: #4a4a46;
+  --text-3: #77776f;
+  --accent-hot: #e8500f;
+  --accent-text: #bd3f08;
+  --accent-glow: rgba(255, 90, 31, 0.28);
+  --ok: #3b8a00;
+  --ok-rgb: 59, 138, 0;
+  --on-ok: #ffffff;
+  --danger: #d23b3b;
+
+  --shadow: 30, 26, 22;
+  --shadow-k: 0.32;
+  --backdrop: rgba(24, 24, 22, 0.25);
+  --sunken: rgba(24, 24, 22, 0.07);
+  --sunken-soft: rgba(24, 24, 22, 0.04);
+  --glass: rgba(232, 232, 229, 0.88);
+  --stage: #cacac6;
+  --card-top: #ededea;
+  --card-bottom: #e2e2de;
+  --node-hover: #ebebe8;
+  --node-selected: #efe3da;
+  --drawer-top: #efe1d6;
+  --drawer-bottom: #e8d4c6;
+  --drawer-hover-top: #ecd6c6;
+  --drawer-hover-bottom: #e3c7b4;
+  --drawer-hover-text: #b23806;
+  --particle: #ff6a2a;
+  --comet: #ff8a50;
+
+  color-scheme: light;
+  --ambient-a: 0.07;
+  --toplight-a: 0.4;
+  --dot-a: 0.13;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sliders: Chromium also marks them focus-visible after a click, drawing a box around the
+   whole track. Their knob shows keyboard focus instead (see .slider). */
+input[type="range"]:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- scrollbars: slim pills in the app's style, everywhere ----------
+   (WebView2 is Chromium. No scrollbar-color / scrollbar-width here: in Chromium those switch
+   these ::-webkit-scrollbar rules off.) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* No arrow buttons. */
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  /* A 4 px pill inside the 10 px lane (the transparent border is the margin). */
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgba(var(--ink), 0.16) padding-box;
+  transition: background 160ms;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background: rgba(var(--ink), 0.32) padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  border-width: 2px;
+  background: rgba(255, 90, 31, 0.75) padding-box;
+}

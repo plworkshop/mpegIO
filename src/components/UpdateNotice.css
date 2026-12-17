@@ -1,0 +1,46 @@
+.update-notice {
+  position: fixed;
+  z-index: 40;
+  right: 16px;
+  top: calc(var(--titlebar-h) + 14px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 10px 10px 10px 14px;
+  border-radius: var(--radius-m);
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 20px 44px -20px rgba(var(--shadow), calc(0.9 * var(--shadow-k)));
+}
+
+.update-icon {
+  flex: none;
+  color: var(--accent);
+}
+
+.update-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.update-text strong {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.update-text span {
+  font-size: 12px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.update-notice .primary-button {
+  flex: none;
+  padding: 7px 14px;
+  font-size: 13px;
+}

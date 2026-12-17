@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-take-launch-project"
+description = "Enables the take_launch_project command without any pre-configured scope."
+commands.allow = ["take_launch_project"]
+
+[[permission]]
+identifier = "deny-take-launch-project"
+description = "Denies the take_launch_project command without any pre-configured scope."
+commands.deny = ["take_launch_project"]

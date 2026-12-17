@@ -1,0 +1,92 @@
+.crash-notice {
+  position: fixed;
+  z-index: 40;
+  right: 16px;
+  bottom: calc(var(--statusbar-h) + 16px);
+  display: grid;
+  gap: 10px;
+  width: min(380px, calc(100vw - 32px));
+  padding: 14px 14px 12px;
+  border-radius: var(--radius-m);
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid var(--line-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--ink), 0.05),
+    0 24px 48px -20px rgba(var(--shadow), calc(0.9 * var(--shadow-k)));
+}
+
+.crash-notice-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 10px;
+}
+
+.crash-notice-head div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.crash-notice-head strong {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.crash-notice-head span {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.crash-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.18);
+}
+
+.crash-notice p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.crash-text {
+  max-height: 180px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--text-2);
+  background: var(--sunken);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.crash-notice-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.crash-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.crash-toggle svg {
+  transition: rotate 200ms;
+}
+
+.crash-spacer {
+  flex: 1;
+}

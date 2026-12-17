@@ -1,0 +1,20 @@
+[package]
+name = "mpegio-cli"
+description = "mpegIO on the command line, and as an MCP server for AI agents"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "mpegio-cli"
+path = "src/main.rs"
+
+[dependencies]
+mpegio-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

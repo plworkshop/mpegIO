@@ -1,0 +1,58 @@
+{
+  "platforms": [
+    { "id": "x", "name": "X", "presets": [
+      { "id": "post-landscape", "label": "Post · Landscape", "width": 1600, "height": 900 },
+      { "id": "post-square", "label": "Post · Square", "width": 1080, "height": 1080 },
+      { "id": "post-portrait", "label": "Post · Portrait", "width": 1080, "height": 1350 },
+      { "id": "header", "label": "Header", "width": 1500, "height": 500 },
+      { "id": "avatar", "label": "Profile photo", "width": 400, "height": 400 }
+    ] },
+    { "id": "instagram", "name": "Instagram", "presets": [
+      { "id": "post-portrait-34", "label": "Post · 3:4", "width": 1080, "height": 1440 },
+      { "id": "post-portrait", "label": "Post · 4:5", "width": 1080, "height": 1350 },
+      { "id": "post-square", "label": "Post · Square", "width": 1080, "height": 1080 },
+      { "id": "story", "label": "Story · Reel", "width": 1080, "height": 1920 },
+      { "id": "post-landscape", "label": "Post · Landscape", "width": 1080, "height": 566 }
+    ] },
+    { "id": "linkedin", "name": "LinkedIn", "presets": [
+      { "id": "post-landscape", "label": "Post · Landscape", "width": 1200, "height": 627 },
+      { "id": "post-square", "label": "Post · Square", "width": 1200, "height": 1200 },
+      { "id": "post-portrait", "label": "Post · Portrait", "width": 1080, "height": 1350 },
+      { "id": "cover", "label": "Profile cover", "width": 1584, "height": 396 },
+      { "id": "avatar", "label": "Profile photo", "width": 400, "height": 400 }
+    ] },
+    { "id": "youtube", "name": "YouTube", "presets": [
+      { "id": "thumbnail", "label": "Thumbnail", "width": 1280, "height": 720 },
+      { "id": "short", "label": "Short", "width": 1080, "height": 1920 },
+      { "id": "banner", "label": "Channel banner", "width": 2560, "height": 1440 }
+    ] },
+    { "id": "tiktok", "name": "TikTok", "presets": [
+      { "id": "video", "label": "Video", "width": 1080, "height": 1920 },
+      { "id": "avatar", "label": "Profile photo", "width": 400, "height": 400 }
+    ] },
+    { "id": "facebook", "name": "Facebook", "presets": [
+      { "id": "post-portrait", "label": "Post · Portrait", "width": 1080, "height": 1350 },
+      { "id": "post-landscape", "label": "Post · Landscape", "width": 1200, "height": 630 },
+      { "id": "story", "label": "Story", "width": 1080, "height": 1920 },
+      { "id": "cover", "label": "Page cover", "width": 851, "height": 315 }
+    ] },
+    { "id": "pinterest", "name": "Pinterest", "presets": [
+      { "id": "pin", "label": "Pin", "width": 1000, "height": 1500 },
+      { "id": "pin-square", "label": "Square pin", "width": 1000, "height": 1000 }
+    ] },
+    { "id": "reddit", "name": "Reddit", "presets": [
+      { "id": "post-square", "label": "Post · Square", "width": 1080, "height": 1080 },
+      { "id": "post-portrait", "label": "Post · Portrait", "width": 1080, "height": 1350 },
+      { "id": "post-landscape", "label": "Post · Landscape", "width": 1920, "height": 1080 },
+      { "id": "banner", "label": "Banner", "width": 1920, "height": 384 },
+      { "id": "avatar", "label": "Profile photo", "width": 256, "height": 256 }
+    ] },
+    { "id": "discord", "name": "Discord", "presets": [
+      { "id": "avatar", "label": "Profile photo", "width": 512, "height": 512 },
+      { "id": "profile-banner", "label": "Profile banner", "width": 680, "height": 240 },
+      { "id": "server-banner", "label": "Server banner", "width": 960, "height": 540 },
+      { "id": "emoji", "label": "Emoji", "width": 128, "height": 128 },
+      { "id": "sticker", "label": "Sticker", "width": 320, "height": 320 }
+    ] }
+  ]
+}

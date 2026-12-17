@@ -1,0 +1,37 @@
+[package]
+name = "mpegio"
+description = "mpegIO — fast, beautiful media converter and editor"
+authors = ["mpegIO contributors"]
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+# The `_lib` suffix avoids a name clash between the lib and the bin on Windows
+# (https://github.com/rust-lang/cargo/issues/8519).
+name = "mpegio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+mpegio-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+# Clipboard pictures (already in the build through mpegio-core).
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "bmp", "tiff", "webp"] }
+
+[target.'cfg(windows)'.dependencies]
+# Clipboard file lists (already in the build through Tauri).
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole"] }
+
+[lints]
+workspace = true

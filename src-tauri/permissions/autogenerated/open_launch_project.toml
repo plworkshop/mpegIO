@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-open-launch-project"
+description = "Enables the open_launch_project command without any pre-configured scope."
+commands.allow = ["open_launch_project"]
+
+[[permission]]
+identifier = "deny-open-launch-project"
+description = "Denies the open_launch_project command without any pre-configured scope."
+commands.deny = ["open_launch_project"]

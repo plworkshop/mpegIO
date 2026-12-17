@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pick-captions"
+description = "Enables the pick_captions command without any pre-configured scope."
+commands.allow = ["pick_captions"]
+
+[[permission]]
+identifier = "deny-pick-captions"
+description = "Denies the pick_captions command without any pre-configured scope."
+commands.deny = ["pick_captions"]

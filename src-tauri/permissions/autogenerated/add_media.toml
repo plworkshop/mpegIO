@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-add-media"
+description = "Enables the add_media command without any pre-configured scope."
+commands.allow = ["add_media"]
+
+[[permission]]
+identifier = "deny-add-media"
+description = "Denies the add_media command without any pre-configured scope."
+commands.deny = ["add_media"]

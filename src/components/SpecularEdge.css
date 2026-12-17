@@ -1,0 +1,82 @@
+.specular-edge {
+  --spec-angle: 315deg;
+  --spec-strength: 0.35;
+  --spec-width: 1.25px;
+
+  position: absolute;
+  inset: -1px; /* sit exactly on the host's border, not inside it */
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Two acid-orange rings — a calm one and a bright, glowing one — share the same geometry
+   and cross-fade, so the edge intensifies smoothly instead of switching. Each is a conic gradient
+   (highlight toward the cursor, faint glint opposite, a dim base all around) cut down to a
+   thin border with a mask. */
+.specular-edge::before,
+.specular-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--spec-width);
+  background: conic-gradient(
+    from calc(var(--spec-angle) - 75deg),
+    rgba(var(--c), var(--base)) 0deg,
+    rgba(var(--c), calc(0.95 * var(--spec-strength) + var(--base))) 75deg,
+    rgba(var(--c), var(--base)) 150deg,
+    rgba(var(--c), var(--base)) 195deg,
+    rgba(var(--c), calc(0.35 * var(--spec-strength) + var(--base))) 255deg,
+    rgba(var(--c), var(--base)) 315deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.specular-edge::before {
+  --c: 255, 112, 50;
+  --base: 0.14;
+  opacity: 1;
+}
+
+.specular-edge::after {
+  --c: 255, 140, 80;
+  --base: 0.3;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgba(255, 90, 31, 0.6));
+}
+
+.specular-edge[data-tone="accent"]::before {
+  opacity: 0;
+}
+
+.specular-edge[data-tone="accent"]::after {
+  opacity: 1;
+}
+
+/* Soft glass sheen just inside the lit edge. */
+.specular-shine {
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  overflow: hidden;
+  opacity: calc(var(--spec-strength) * 0.9);
+}
+
+.specular-shine::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(
+    from calc(var(--spec-angle) - 35deg),
+    rgba(255, 110, 50, 0.08) 0deg,
+    rgba(255, 110, 50, 0) 70deg,
+    rgba(255, 110, 50, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent 62%, #000 100%);
+  mask: radial-gradient(closest-side, transparent 62%, #000 100%);
+}

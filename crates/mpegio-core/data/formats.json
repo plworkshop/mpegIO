@@ -1,0 +1,115 @@
+{
+  "image": {
+    "inputs": ["jpg", "jpeg", "jfif", "png", "webp", "avif", "heic", "heif", "tif", "tiff", "bmp", "gif", "ico", "dng", "cr2", "cr3", "nef", "nrw", "arw", "srf", "sr2", "raf", "orf", "rw2", "pef", "srw", "3fr", "iiq", "erf", "mef", "mos", "kdc", "dcr"],
+    "targets": [
+      { "id": "jpg", "label": "JPG", "ext": "jpg", "hint": "Opens everywhere", "primary": true,
+        "qualities": [
+          { "id": "high", "label": "High", "detail": "Quality 92" },
+          { "id": "balanced", "label": "Balanced", "detail": "Quality 82" },
+          { "id": "small", "label": "Small", "detail": "Quality 70" }
+        ] },
+      { "id": "png", "label": "PNG", "ext": "png", "hint": "Lossless · transparency", "primary": true,
+        "qualities": [
+          { "id": "lossless", "label": "Lossless", "detail": "Best compression" }
+        ] },
+      { "id": "webp", "label": "WebP", "ext": "webp", "hint": "Light for the web", "primary": true,
+        "qualities": [
+          { "id": "high", "label": "High", "detail": "Quality 90" },
+          { "id": "balanced", "label": "Balanced", "detail": "Quality 80" },
+          { "id": "lossless", "label": "Lossless", "detail": "Pixel-exact" }
+        ] },
+      { "id": "avif", "label": "AVIF", "ext": "avif", "hint": "Smallest files", "primary": true,
+        "qualities": [
+          { "id": "high", "label": "High", "detail": "Quality 80" },
+          { "id": "balanced", "label": "Balanced", "detail": "Quality 65" }
+        ] },
+      { "id": "tiff", "label": "TIFF", "ext": "tiff", "hint": "Print · archive", "primary": false,
+        "qualities": [
+          { "id": "lossless", "label": "Lossless", "detail": "LZW compression" }
+        ] },
+      { "id": "bmp", "label": "BMP", "ext": "bmp", "hint": "Uncompressed", "primary": false,
+        "qualities": [
+          { "id": "lossless", "label": "Lossless", "detail": "Raw pixels" }
+        ] }
+    ]
+  },
+  "video": {
+    "inputs": ["mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "flv", "mpg", "mpeg", "ts", "mts", "m2ts", "3gp", "ogv"],
+    "targets": [
+      { "id": "mp4", "label": "MP4", "ext": "mp4", "hint": "H.264 · plays everywhere", "primary": true,
+        "qualities": [
+          { "id": "source", "label": "Source", "detail": "Same resolution" },
+          { "id": "1080p", "label": "1080p", "detail": "Full HD" },
+          { "id": "720p", "label": "720p", "detail": "Small file" }
+        ] },
+      { "id": "webm", "label": "WebM", "ext": "webm", "hint": "VP9 · for the web", "primary": true,
+        "qualities": [
+          { "id": "source", "label": "Source", "detail": "Same resolution" },
+          { "id": "1080p", "label": "1080p", "detail": "Full HD" },
+          { "id": "720p", "label": "720p", "detail": "Small file" }
+        ] },
+      { "id": "mov", "label": "MOV", "ext": "mov", "hint": "ProRes · for editing", "primary": true,
+        "qualities": [
+          { "id": "prores-422", "label": "ProRes 422", "detail": "Editing quality" },
+          { "id": "prores-proxy", "label": "Proxy", "detail": "Light preview" }
+        ] },
+      { "id": "gif", "label": "GIF", "ext": "gif", "hint": "Looping animation", "primary": true,
+        "qualities": [
+          { "id": "480p", "label": "480p", "detail": "15 fps" },
+          { "id": "320p", "label": "320p", "detail": "12 fps · tiny" }
+        ] },
+      { "id": "mp4-hevc", "label": "MP4 · HEVC", "ext": "mp4", "hint": "Half the size of H.264", "primary": false,
+        "qualities": [
+          { "id": "source", "label": "Source", "detail": "Same resolution" },
+          { "id": "1080p", "label": "1080p", "detail": "Full HD" }
+        ] },
+      { "id": "mkv", "label": "MKV", "ext": "mkv", "hint": "Instant · no re-encode", "primary": false,
+        "qualities": [
+          { "id": "remux", "label": "Remux", "detail": "No re-encode" }
+        ] },
+      { "id": "mp3", "label": "MP3", "ext": "mp3", "hint": "Extract audio", "primary": false,
+        "qualities": [
+          { "id": "320k", "label": "320 kbps", "detail": "Best" },
+          { "id": "192k", "label": "192 kbps", "detail": "Balanced" }
+        ] }
+    ]
+  },
+  "audio": {
+    "inputs": ["mp3", "wav", "flac", "aac", "m4a", "ogg", "oga", "opus", "wma", "aiff", "aif", "alac"],
+    "targets": [
+      { "id": "mp3", "label": "MP3", "ext": "mp3", "hint": "Plays everywhere", "primary": true,
+        "qualities": [
+          { "id": "320k", "label": "320 kbps", "detail": "Best" },
+          { "id": "192k", "label": "192 kbps", "detail": "Balanced" },
+          { "id": "128k", "label": "128 kbps", "detail": "Small file" }
+        ] },
+      { "id": "wav", "label": "WAV", "ext": "wav", "hint": "Uncompressed", "primary": true,
+        "qualities": [
+          { "id": "24bit", "label": "24-bit", "detail": "Studio" },
+          { "id": "16bit", "label": "16-bit", "detail": "CD quality" }
+        ] },
+      { "id": "m4a", "label": "AAC", "ext": "m4a", "hint": "Apple · small, clean", "primary": true,
+        "qualities": [
+          { "id": "256k", "label": "256 kbps", "detail": "Best" },
+          { "id": "160k", "label": "160 kbps", "detail": "Balanced" }
+        ] },
+      { "id": "flac", "label": "FLAC", "ext": "flac", "hint": "Lossless, compressed", "primary": true,
+        "qualities": [
+          { "id": "lossless", "label": "Lossless", "detail": "Level 5" }
+        ] },
+      { "id": "ogg", "label": "OGG", "ext": "ogg", "hint": "Vorbis · open format", "primary": false,
+        "qualities": [
+          { "id": "high", "label": "High", "detail": "q6" }
+        ] },
+      { "id": "opus", "label": "Opus", "ext": "opus", "hint": "Best for voice", "primary": false,
+        "qualities": [
+          { "id": "128k", "label": "128 kbps", "detail": "Music" },
+          { "id": "64k", "label": "64 kbps", "detail": "Voice" }
+        ] },
+      { "id": "aiff", "label": "AIFF", "ext": "aiff", "hint": "Uncompressed · Apple", "primary": false,
+        "qualities": [
+          { "id": "24bit", "label": "24-bit", "detail": "Studio" }
+        ] }
+    ]
+  }
+}

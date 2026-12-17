@@ -1,0 +1,37 @@
+.ascii-butterfly {
+  position: absolute;
+  /* In the bottom-right corner, lifted a little off the floor. */
+  right: 8px;
+  bottom: 64px;
+  width: 420px;
+  height: 320px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  /* A soft glow around the dots, like light through an old screen. */
+  filter: drop-shadow(0 0 5px rgba(255, 90, 31, 0.32)) drop-shadow(0 0 18px rgba(255, 90, 31, 0.1));
+  /* The haze dissolves toward the edges; the corner itself stays clear of hard lines. */
+  -webkit-mask-image: radial-gradient(ellipse 62% 64% at 50% 50%, #000 38%, rgba(0, 0, 0, 0.55) 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 64% at 50% 50%, #000 38%, rgba(0, 0, 0, 0.55) 62%, transparent 100%);
+  transition: opacity 1200ms ease;
+}
+
+.ascii-butterfly[data-visible] {
+  opacity: 0.62;
+}
+
+[data-theme="light"] .ascii-butterfly {
+  filter: drop-shadow(0 0 4px rgba(255, 90, 31, 0.2));
+}
+
+[data-theme="light"] .ascii-butterfly[data-visible] {
+  opacity: 0.55;
+}
+
+/* Small windows: smaller, so it stays in its corner. */
+@media (max-width: 1100px), (max-height: 680px) {
+  .ascii-butterfly {
+    width: 300px;
+    height: 228px;
+  }
+}
