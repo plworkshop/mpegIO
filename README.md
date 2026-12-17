@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://plworkshop.github.io/mpegIO/">Website</a> ·
+  <a href="https://mpegio.com">mpegio.com</a> ·
   <a href="#features">Features</a> ·
   <a href="docs/cli.md">CLI &amp; AI agents</a> ·
   <a href="https://ko-fi.com/O5O81WN4E4">Support on Ko-fi</a>
