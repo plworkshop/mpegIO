@@ -82,13 +82,6 @@ p { color: var(--text-2); margin: 0; }
 .section-head { max-width: 720px; margin-bottom: 56px; }
 
 /* ---------- Top bar + nav ---------- */
-.topbar {
-  display: flex; justify-content: center; align-items: center; gap: 16px;
-  height: 36px; padding: 0 28px; background: #0b0b0c; color: rgba(255, 255, 255, 0.72);
-  font: 500 12.5px/1 "Geist", sans-serif;
-}
-.topbar a { text-decoration: none; transition: color 0.2s; }
-.topbar a:hover { color: #fff; }
 
 .nav {
   position: sticky; top: 0; z-index: 50;
@@ -102,7 +95,6 @@ p { color: var(--text-2); margin: 0; }
 .nav nav { display: flex; gap: 30px; font-size: 15px; font-weight: 500; }
 .nav nav a { color: inherit; opacity: 0.78; text-decoration: none; transition: opacity 0.15s; }
 .nav nav a:hover { opacity: 1; }
-.nav nav a:first-child { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px; opacity: 1; }
 .nav-right { justify-self: end; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; }
 .gh-link {
   display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 10px;
@@ -148,7 +140,7 @@ footer .brand-mark { width: 22px; height: 17.3px; }
 
 /* ---------- Hero ---------- */
 .hero-x {
-  --hero-h: max(720px, calc(100svh - 36px - 66px));
+  --hero-h: max(720px, calc(100svh - 66px));
   position: relative; isolation: isolate; overflow: hidden;
   min-height: var(--hero-h);
   background: radial-gradient(ellipse 70% 60% at 50% 42%, #ff7a3d 0%, #ff5a1f 48%, #ec4812 100%);
@@ -428,6 +420,82 @@ footer { display: flex; justify-content: space-between; gap: 48px; flex-wrap: wr
 .foot-links a { color: var(--text-2); text-decoration: none; font-size: 15px; }
 .foot-links a:hover { color: var(--text-1); }
 
+
+/* ---------- Interaction: one calm, springy feel for every control ----------
+   Hover eases out over ~260 ms (lift, glow, a light sweep across filled buttons); press
+   answers at once (a small squeeze); text links grow an underline from the left. */
+:root { --hover: cubic-bezier(0.22, 1, 0.36, 1); --press: cubic-bezier(0.4, 0, 0.2, 1); }
+
+.button, .gh-link, .note-toggle, .theme-switch button, .scene-list button, .brand {
+  transition-property: transform, background-color, background, border-color, color, box-shadow, opacity;
+  transition-duration: 260ms;
+  transition-timing-function: var(--hover);
+}
+.button:active, .gh-link:active, .note-toggle:active, .theme-switch button:active, .scene-list button:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 90ms;
+  transition-timing-function: var(--press);
+}
+
+/* Filled buttons: lift, deeper shadow, and a soft light sweeping across once. */
+.button.primary, .button.dark, .button.light { overflow: hidden; isolation: isolate; }
+.button.primary::before, .button.dark::before, .button.light::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+  transform: translateX(-130%);
+  transition: transform 750ms var(--hover);
+}
+.button.dark::before { background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.14) 50%, transparent 75%); }
+.button.light::before { background: linear-gradient(110deg, transparent 25%, rgba(255, 90, 31, 0.16) 50%, transparent 75%); }
+.button.primary:hover::before, .button.dark:hover::before, .button.light:hover::before { transform: translateX(130%); }
+.button.primary:hover, .button.dark:hover, .button.light:hover, .button.glass:hover { transform: translateY(-2px); }
+.button.dark:hover { box-shadow: 0 14px 30px -12px rgba(60, 10, 0, 0.55); }
+.button.light:hover { box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.45); }
+/* The download arrow nods down. */
+.button svg { transition: transform 300ms var(--hover); }
+.button:hover svg { transform: translateY(2px); }
+
+/* GitHub: the mark tilts a little. */
+.gh-link svg { transition: transform 360ms var(--hover); }
+.gh-link:hover svg { transform: rotate(-10deg) scale(1.08); }
+
+/* Nav links: an underline grows from the left on hover; it stays under the section you're in. */
+.nav nav a { position: relative; padding: 6px 0; }
+.nav nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px;
+  background: currentColor; transform: scaleX(0); transform-origin: left;
+  transition: transform 320ms var(--hover);
+}
+.nav nav a:hover::after, .nav nav a[aria-current="true"]::after { transform: scaleX(1); }
+.nav nav a[aria-current="true"] { opacity: 1; }
+
+/* Text links (footer, "Read the CLI guide"): the same growing underline. */
+.foot-links a, .link, .foot-brand a:not(.brand) { position: relative; text-decoration: none; transition: color 220ms var(--hover); }
+.foot-links a::after, .link::after, .foot-brand a:not(.brand)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1.5px;
+  background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 320ms var(--hover);
+}
+.foot-links a:hover::after, .link:hover::after, .foot-brand a:not(.brand):hover::after { transform: scaleX(1); }
+.link:hover { text-decoration: none; }
+.foot-links a { width: fit-content; }
+
+/* Brand: the mark breathes a touch. */
+.brand-mark { transition: transform 360ms var(--hover); }
+.brand:hover .brand-mark { transform: scale(1.08); }
+
+/* Pills and chips. */
+.note-toggle:hover { transform: translateY(-1px); }
+.theme-switch button:hover { color: var(--text-1); border-color: rgba(255, 255, 255, 0.3); }
+.scene-list button:hover { transform: translateY(-1px); }
+
+/* Cards and tiles: lift with a warm edge. */
+.card { transition: transform 360ms var(--hover), border-color 260ms var(--hover), background-color 260ms var(--hover), box-shadow 360ms var(--hover); }
+.card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -24px rgba(255, 90, 31, 0.45); }
+.card svg { transition: transform 360ms var(--hover); }
+.card:hover svg { transform: translateY(-2px) scale(1.08); }
+.track span { transition: border-color 220ms var(--hover), color 220ms var(--hover), box-shadow 260ms var(--hover), transform 260ms var(--hover); }
+.track span:hover { transform: translateY(-3px); }
+
 /* ---------- Reveal on scroll ---------- */
 .js .reveal { opacity: 0; transform: translateY(22px); filter: blur(6px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease), filter 0.9s var(--ease); transition-delay: var(--d, 0s); }
 .js .reveal.in { opacity: 1; transform: none; filter: none; }
@@ -439,7 +507,6 @@ footer { display: flex; justify-content: space-between; gap: 48px; flex-wrap: wr
   .nav nav { display: none; }
   .nav-inner { grid-template-columns: auto 1fr; padding: 12px 20px; }
   .nav-right { gap: 14px; }
-  .topbar { padding: 0 16px; }
   .hero-x { --hero-h: 760px; }
   .product { top: 4%; width: 88vw; }
   .scene-list { display: none; }

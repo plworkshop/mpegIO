@@ -154,6 +154,23 @@
   hero();
   rotator();
   disclosures();
+  navCurrent();
+
+  // The nav link of the section in view stays underlined.
+  function navCurrent() {
+    const links = [...document.querySelectorAll('.nav nav a[href^="#"]')];
+    const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const link = byId.get(e.target.id);
+        if (link && e.isIntersecting) links.forEach((a) => a.setAttribute("aria-current", String(a === link)));
+      }
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    byId.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    // Above the first section nothing is underlined.
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) links.forEach((a) => a.setAttribute("aria-current", "false")); }, { threshold: 0.4 })
+      .observe(document.querySelector(".js-hero"));
+  }
 
   // Disclosures: the answer's room is always kept, so opening only fades it in — the page
   // height never changes and nothing moves. Esc or a click elsewhere closes it.
