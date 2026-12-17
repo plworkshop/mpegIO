@@ -155,30 +155,20 @@
   rotator();
   disclosures();
 
-  // <details> whose answer floats as a card: it fades in and out, and closes on Esc or a click
-  // elsewhere. The page height never changes, so nothing jumps.
+  // Disclosures: the answer's room is always kept, so opening only fades it in — the page
+  // height never changes and nothing moves. Esc or a click elsewhere closes it.
   function disclosures() {
-    for (const d of document.querySelectorAll("details.note")) {
-      const summary = d.querySelector("summary");
-      let timer = 0;
-      const close = () => {
-        if (!d.open || d.classList.contains("closing")) return;
-        if (reduced) { d.open = false; return; }
-        d.classList.add("closing");
-        clearTimeout(timer);
-        timer = setTimeout(() => { d.open = false; d.classList.remove("closing"); }, 260);
+    for (const note of document.querySelectorAll(".js-note")) {
+      const toggle = note.querySelector(".note-toggle");
+      const answer = note.querySelector(".note-answer");
+      const set = (open) => {
+        note.classList.toggle("open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        answer.inert = !open;
       };
-      summary.addEventListener("click", (e) => {
-        e.preventDefault();
-        if (d.open && !d.classList.contains("closing")) return close();
-        clearTimeout(timer);
-        d.classList.remove("closing");
-        d.classList.add("opening");
-        d.open = true;
-        requestAnimationFrame(() => requestAnimationFrame(() => d.classList.remove("opening")));
-      });
-      document.addEventListener("click", (e) => { if (!d.contains(e.target)) close(); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+      toggle.addEventListener("click", () => set(!note.classList.contains("open")));
+      document.addEventListener("click", (e) => { if (!note.contains(e.target)) set(false); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
     }
   }
 

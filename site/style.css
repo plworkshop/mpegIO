@@ -104,14 +104,14 @@ p { color: var(--text-2); margin: 0; }
 .nav nav a:hover { opacity: 1; }
 .nav nav a:first-child { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px; opacity: 1; }
 .nav-right { justify-self: end; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; }
-.icon-link {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-  color: inherit; opacity: 0.85; text-decoration: none;
-  transition: opacity 0.15s, background 0.2s, transform 0.2s var(--ease);
+.gh-link {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 10px;
+  color: inherit; text-decoration: none; font-weight: 700; font-size: 16px; letter-spacing: -0.02em;
+  transition: background 0.2s, transform 0.2s var(--ease);
 }
-.icon-link svg { width: 22px; height: 22px; }
-.icon-link:hover { opacity: 1; background: rgba(0, 0, 0, 0.08); transform: translateY(-1px); }
-.nav:not(.on-hero) .icon-link:hover { background: rgba(255, 255, 255, 0.08); }
+.gh-link svg { width: 22px; height: 22px; }
+.gh-link:hover { background: rgba(0, 0, 0, 0.08); transform: translateY(-1px); }
+.nav:not(.on-hero) .gh-link:hover { background: rgba(255, 255, 255, 0.08); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; text-decoration: none; letter-spacing: -0.02em; }
 .brand img { border-radius: 8px; }
 .brand-mark { flex: none; width: 26px; height: 20.5px; }
@@ -388,42 +388,34 @@ footer .brand-mark { width: 22px; height: 17.3px; }
 /* ---------- Final CTA ---------- */
 .final-panel {
   position: relative; isolation: isolate; overflow: hidden; text-align: center;
-  padding: 100px 32px; border-radius: 28px; background: #160a08; border: 1px solid var(--line);
+  padding: 100px 32px 56px; border-radius: 28px; background: #160a08; border: 1px solid var(--line);
 }
 .final-panel img { margin: 0 auto 28px; border-radius: 24px; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.6); }
 .final-panel h2 { color: #fff; }
 .final-panel > p { margin-top: 16px; color: rgba(255, 255, 255, 0.78); font-size: 19px; }
 .final-panel .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-.final-panel .note { position: relative; display: inline-block; margin: 28px auto 0; font-size: 14px; color: rgba(255, 255, 255, 0.75); }
-.note summary {
-  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
-  padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18); transition: background 0.2s;
+.final-panel .note { margin: 28px auto 0; max-width: 480px; font-size: 14px; color: rgba(255, 255, 255, 0.75); }
+.note-toggle {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 8px 14px; border-radius: 999px; font: inherit; color: inherit;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); transition: background 0.2s, color 0.2s;
 }
-.note summary::-webkit-details-marker { display: none; }
-.note summary::after {
+.note-toggle::after {
   content: ""; width: 7px; height: 7px; margin-top: -3px;
   border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg); transition: transform 0.25s var(--ease), margin 0.25s var(--ease);
+  transform: rotate(45deg); transition: transform 0.3s var(--ease), margin 0.3s var(--ease);
 }
-.note[open] summary::after { transform: rotate(-135deg); margin-top: 3px; }
-.note summary:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
-/* The answer floats under the pill as a glass card: opening it never changes the page height,
-   so nothing below (or the scroll) moves. */
-.note p {
-  position: absolute; z-index: 2; left: 50%; top: calc(100% + 10px);
-  width: min(480px, calc(100vw - 48px)); margin: 0; padding: 14px 18px;
-  border-radius: 16px; text-align: center; line-height: 1.55; color: rgba(255, 255, 255, 0.92);
-  background: rgba(20, 7, 3, 0.55); border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 18px 40px -16px rgba(40, 8, 0, 0.6);
-  transform: translate(-50%, 0); transform-origin: 50% 0;
-  transition: opacity 0.22s var(--ease), transform 0.28s var(--ease);
+.note.open .note-toggle::after { transform: rotate(-135deg); margin-top: 3px; }
+.note-toggle:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.note-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* The answer always keeps its room: opening only fades it in, so the page never changes
+   height and nothing (not even the scroll at the bottom of the page) moves. */
+.note-answer {
+  margin: 0; padding-top: 12px; line-height: 1.55; color: rgba(255, 255, 255, 0.85);
+  opacity: 0; transform: translateY(-6px); filter: blur(4px);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), filter 0.35s var(--ease);
 }
-.note:not([open]) p, .note.closing p { opacity: 0; transform: translate(-50%, -6px) scale(0.97); pointer-events: none; }
-.note.opening p { opacity: 0; transform: translate(-50%, -6px) scale(0.97); }
-/* The panel's gradient keeps its own size, so it doesn't stretch when the note opens. */
-.final-panel .mesh { inset: auto; left: -20%; right: -20%; top: -120px; height: 860px; }
+.note.open .note-answer { opacity: 1; transform: none; filter: none; }
 .note b { color: #fff; font-weight: 550; }
 
 /* ---------- Footer ---------- */

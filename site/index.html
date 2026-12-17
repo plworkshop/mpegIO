@@ -37,8 +37,9 @@
       </nav>
       <a class="brand" href="#top" aria-label="mpegIO"><svg class="brand-mark" viewBox="0 0 299 235" fill="none" stroke="currentColor" stroke-width="26" aria-hidden="true"><path d="M15.6019 115.219L7.98782 34.9626C6.60959 20.4353 18.0347 7.875 32.6272 7.875H70.0193C79.0863 7.875 87.4276 12.833 91.7605 20.7978L135.897 101.931C139.784 109.077 139.912 117.677 136.238 124.936L91.6007 213.115C87.3867 221.44 78.8491 226.688 69.5187 226.688H32.6404C18.0431 226.688 6.61648 214.119 8.0022 199.588L15.6007 119.906C15.7494 118.347 15.7498 116.778 15.6019 115.219Z"/><path d="M283.234 115.219L290.848 34.9626C292.226 20.4353 280.801 7.875 266.209 7.875H228.817C219.75 7.875 211.408 12.833 207.075 20.7978L162.939 101.931C159.052 109.077 158.924 117.677 162.598 124.936L207.235 213.115C211.449 221.44 219.987 226.688 229.317 226.688H266.196C280.793 226.688 292.219 214.119 290.834 199.588L283.235 119.906C283.087 118.347 283.086 116.778 283.234 115.219Z"/></svg><span>mpeg<em>IO</em></span></a>
       <div class="nav-right">
-        <a class="icon-link js-repo" data-path="" href="#" aria-label="mpegIO on GitHub" title="Source on GitHub">
+        <a class="gh-link js-repo" data-path="" href="#" title="mpegIO on GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          <span>GitHub</span>
         </a>
         <a class="button small dark js-download js-repo" data-path="/releases/latest" href="#">Download</a>
       </div>
@@ -241,11 +242,11 @@
           <a class="button light js-download js-repo" data-path="/releases/latest" href="#">Download mpegIO</a>
           <a class="button glass" href="https://ko-fi.com/O5O81WN4E4">Support on Ko-fi</a>
         </div>
-        <details class="note">
-          <summary>Windows says it “protected your PC”?</summary>
-          <p>The installer isn’t code-signed yet, so SmartScreen doesn’t know it. Choose <b>More info → Run anyway</b>.
+        <div class="note js-note">
+          <button class="note-toggle" type="button" aria-expanded="false" aria-controls="smartscreen-note">Windows says it “protected your PC”?</button>
+          <p id="smartscreen-note" class="note-answer" inert>The installer isn’t code-signed yet, so SmartScreen doesn’t know it. Choose <b>More info → Run anyway</b>.
             Every release is built from the public source code.</p>
-        </details>
+        </div>
       </div>
     </section>
   </main>
