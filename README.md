@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/plworkshop/mpegIO/releases/latest">
-    <img src="site/media/download-button.png" height="64" alt="Download mpegIO for Windows (.exe)">
+    <img src="site/media/download-button.png" height="48" alt="Download mpegIO for Windows (.exe)">
   </a>
 </p>
 
@@ -98,46 +98,15 @@ turn that off). Crash reports stay on your computer, without file names or paths
 
 [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Design system](docs/DESIGN.md) · [Security](SECURITY.md)
 
-## Build from source
-
-Requirements: Node 22+, Rust (stable, via rustup), Visual Studio Build Tools with C++ (Windows).
-
-```sh
-npm install
-npm run setup        # once: downloads the pinned FFmpeg build (~120 MB, SHA-256 checked)
-npm run dev          # UI only, in the browser (http://localhost:1420)
-npm run tauri dev    # full desktop app
-```
-
 ## Command line and AI agents
 
 `mpegio` converts and edits from a terminal, and `mpegio mcp` lets AI agents (Claude and
 others, via MCP) do the same inside folders you allow — see [docs/cli.md](docs/cli.md).
 
-Build the installer with the command line included: `npm run build:app` (plain `tauri build`
-leaves `mpegio` out).
+## Build from source
 
-## Checks
-
-```sh
-cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
-cargo deny check     # vulnerabilities, licenses, sources  (cargo install cargo-deny --locked)
-npm run audit:js     # npm vulnerabilities + registry signatures
-```
-
-## Code signing
-
-Builds are unsigned by default. `npm run build:signed` adds a signing step
-(`scripts/sign.mjs`) that uses Azure Trusted Signing (`MPEGIO_SIGN=azure`) or a certificate from
-the Windows store (`MPEGIO_SIGN=cert`); see the script header for the variables. Needs the Windows SDK
-(`signtool.exe`).
-
-## Releases and updates
-
-`MPEGIO_REPO=plworkshop/mpegIO npm run release -- "what changed"` builds the installer, signs the update
-(key: `~/.mpegio-release-keys/updater.key`, keep it secret and backed up) and writes
-`target/release/bundle/latest.json`. Upload both to a GitHub release tagged `v<version>`.
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): requirements, running it locally, checks,
+code signing and releases.
 
 ## License
 
