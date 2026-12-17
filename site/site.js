@@ -155,28 +155,30 @@
   rotator();
   disclosures();
 
-  // <details> that open and close smoothly (height + fade) instead of jumping.
+  // <details> whose answer floats as a card: it fades in and out, and closes on Esc or a click
+  // elsewhere. The page height never changes, so nothing jumps.
   function disclosures() {
     for (const d of document.querySelectorAll("details.note")) {
       const summary = d.querySelector("summary");
-      let anim = null;
+      let timer = 0;
+      const close = () => {
+        if (!d.open || d.classList.contains("closing")) return;
+        if (reduced) { d.open = false; return; }
+        d.classList.add("closing");
+        clearTimeout(timer);
+        timer = setTimeout(() => { d.open = false; d.classList.remove("closing"); }, 260);
+      };
       summary.addEventListener("click", (e) => {
-        if (reduced) return;
         e.preventDefault();
-        const from = d.getBoundingClientRect().height;
-        anim?.cancel();
-        if (!d.open || d.classList.contains("closing")) {
-          d.classList.remove("closing");
-          d.open = true;
-          const to = d.getBoundingClientRect().height;
-          anim = d.animate({ height: [`${from}px`, `${to}px`] }, { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-        } else {
-          d.classList.add("closing");
-          const to = summary.getBoundingClientRect().height;
-          anim = d.animate({ height: [`${from}px`, `${to}px`] }, { duration: 260, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
-          anim.onfinish = () => { d.open = false; d.classList.remove("closing"); };
-        }
+        if (d.open && !d.classList.contains("closing")) return close();
+        clearTimeout(timer);
+        d.classList.remove("closing");
+        d.classList.add("opening");
+        d.open = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => d.classList.remove("opening")));
       });
+      document.addEventListener("click", (e) => { if (!d.contains(e.target)) close(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     }
   }
 
