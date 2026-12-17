@@ -38,6 +38,11 @@ enforced by `cargo deny` (`deny.toml`). Notable ones:
 | React, Motion, lucide-react | MIT / ISC | user interface |
 | Geist, Geist Mono | SIL Open Font License 1.1 | typefaces |
 
+## Website
+
+`site/vendor/lenis.min.js` — [Lenis](https://github.com/darkroomengineering/lenis) 1.3.31
+(smooth scrolling), MIT License (`site/vendor/LENIS-LICENSE.txt`).
+
 ## Demo media (website and README only, not in the app)
 
 The screenshots and demo videos under `site/media/` show stock footage from

@@ -24,6 +24,10 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; overflow-x: clip; }
+/* Lenis (smooth scrolling) drives the scroll itself. */
+html.lenis, html.lenis body { height: auto; scroll-behavior: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 body {
   margin: 0;
   background: var(--bg-0);
@@ -79,14 +83,12 @@ p { color: var(--text-2); margin: 0; }
 
 /* ---------- Top bar + nav ---------- */
 .topbar {
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+  display: flex; justify-content: center; align-items: center; gap: 16px;
   height: 36px; padding: 0 28px; background: #0b0b0c; color: rgba(255, 255, 255, 0.72);
   font: 500 12.5px/1 "Geist", sans-serif;
 }
 .topbar a { text-decoration: none; transition: color 0.2s; }
 .topbar a:hover { color: #fff; }
-.tb-side { font: 500 11px/1 "Geist Mono", monospace; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
-.tb-side.right { justify-self: end; color: #fff; }
 
 .nav {
   position: sticky; top: 0; z-index: 50;
@@ -98,10 +100,18 @@ p { color: var(--text-2); margin: 0; }
 .nav.on-hero { background: var(--accent); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: rgba(0, 0, 0, 0.08); color: #140703; }
 .nav-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 14px 28px; }
 .nav nav { display: flex; gap: 30px; font-size: 15px; font-weight: 500; }
-.nav nav a, .nav-link { color: inherit; opacity: 0.78; text-decoration: none; transition: opacity 0.15s; }
-.nav nav a:hover, .nav-link:hover { opacity: 1; }
+.nav nav a { color: inherit; opacity: 0.78; text-decoration: none; transition: opacity 0.15s; }
+.nav nav a:hover { opacity: 1; }
 .nav nav a:first-child { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px; opacity: 1; }
-.nav-right { justify-self: end; display: flex; align-items: center; gap: 20px; font-size: 15px; font-weight: 500; }
+.nav-right { justify-self: end; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; }
+.icon-link {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  color: inherit; opacity: 0.85; text-decoration: none;
+  transition: opacity 0.15s, background 0.2s, transform 0.2s var(--ease);
+}
+.icon-link svg { width: 22px; height: 22px; }
+.icon-link:hover { opacity: 1; background: rgba(0, 0, 0, 0.08); transform: translateY(-1px); }
+.nav:not(.on-hero) .icon-link:hover { background: rgba(255, 255, 255, 0.08); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; text-decoration: none; letter-spacing: -0.02em; }
 .brand img { border-radius: 8px; }
 .brand-mark { flex: none; width: 26px; height: 20.5px; }
@@ -398,8 +408,11 @@ footer .brand-mark { width: 22px; height: 17.3px; }
 }
 .note[open] summary::after { transform: rotate(-135deg); margin-top: 3px; }
 .note summary:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
-.note p { margin-top: 12px; line-height: 1.55; color: rgba(255, 255, 255, 0.82); animation: note-in 0.3s var(--ease); }
-@keyframes note-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.note { overflow: hidden; }
+.note p { margin: 0; padding-top: 12px; line-height: 1.55; color: rgba(255, 255, 255, 0.82); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
+.note:not([open]) p, .note.closing p { opacity: 0; transform: translateY(-6px); }
+/* The panel's gradient keeps its own size, so it doesn't stretch when the note opens. */
+.final-panel .mesh { inset: auto; left: -20%; right: -20%; top: -120px; height: 860px; }
 .note b { color: #fff; font-weight: 550; }
 
 /* ---------- Footer ---------- */
@@ -423,9 +436,7 @@ footer { display: flex; justify-content: space-between; gap: 48px; flex-wrap: wr
   .nav nav { display: none; }
   .nav-inner { grid-template-columns: auto 1fr; padding: 12px 20px; }
   .nav-right { gap: 14px; }
-  .nav-link { display: none; }
-  .topbar { grid-template-columns: 1fr; justify-items: center; padding: 0 16px; }
-  .tb-side { display: none; }
+  .topbar { padding: 0 16px; }
   .hero-x { --hero-h: 760px; }
   .product { top: 4%; width: 88vw; }
   .scene-list { display: none; }

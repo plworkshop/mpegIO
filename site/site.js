@@ -2,6 +2,11 @@
 (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // ---------- Smooth scrolling (Lenis); anchors glide too. Off with reduced motion. ----------
+  if (!reduced && window.Lenis) {
+    new window.Lenis({ autoRaf: true, lerp: 0.09, wheelMultiplier: 0.95, anchors: { offset: -72 } });
+  }
+
   // ---------- Repository links ----------
   // From the GitHub Pages address (owner.github.io/repo/), or <html data-repo="owner/repo">
   // when the site runs on its own domain.
@@ -148,6 +153,32 @@
 
   hero();
   rotator();
+  disclosures();
+
+  // <details> that open and close smoothly (height + fade) instead of jumping.
+  function disclosures() {
+    for (const d of document.querySelectorAll("details.note")) {
+      const summary = d.querySelector("summary");
+      let anim = null;
+      summary.addEventListener("click", (e) => {
+        if (reduced) return;
+        e.preventDefault();
+        const from = d.getBoundingClientRect().height;
+        anim?.cancel();
+        if (!d.open || d.classList.contains("closing")) {
+          d.classList.remove("closing");
+          d.open = true;
+          const to = d.getBoundingClientRect().height;
+          anim = d.animate({ height: [`${from}px`, `${to}px`] }, { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+        } else {
+          d.classList.add("closing");
+          const to = summary.getBoundingClientRect().height;
+          anim = d.animate({ height: [`${from}px`, `${to}px`] }, { duration: 260, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
+          anim.onfinish = () => { d.open = false; d.classList.remove("closing"); };
+        }
+      });
+    }
+  }
 
   // Rotating verb in the hero headline ("Convert it." → "Edit it." → ...).
   function rotator() {

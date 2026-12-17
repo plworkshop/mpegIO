@@ -25,9 +25,7 @@
 </head>
 <body>
   <div class="topbar">
-    <span class="tb-side">Open source · GPL-3.0</span>
     <a class="tb-news js-repo" data-path="/releases/latest" href="#">mpegIO for Windows is out — see what’s new <span aria-hidden="true">→</span></a>
-    <a class="tb-side right js-repo" data-path="" href="#"><span aria-hidden="true">★</span> Star on GitHub</a>
   </div>
 
   <header class="nav on-hero">
@@ -39,7 +37,9 @@
       </nav>
       <a class="brand" href="#top" aria-label="mpegIO"><svg class="brand-mark" viewBox="0 0 299 235" fill="none" stroke="currentColor" stroke-width="26" aria-hidden="true"><path d="M15.6019 115.219L7.98782 34.9626C6.60959 20.4353 18.0347 7.875 32.6272 7.875H70.0193C79.0863 7.875 87.4276 12.833 91.7605 20.7978L135.897 101.931C139.784 109.077 139.912 117.677 136.238 124.936L91.6007 213.115C87.3867 221.44 78.8491 226.688 69.5187 226.688H32.6404C18.0431 226.688 6.61648 214.119 8.0022 199.588L15.6007 119.906C15.7494 118.347 15.7498 116.778 15.6019 115.219Z"/><path d="M283.234 115.219L290.848 34.9626C292.226 20.4353 280.801 7.875 266.209 7.875H228.817C219.75 7.875 211.408 12.833 207.075 20.7978L162.939 101.931C159.052 109.077 158.924 117.677 162.598 124.936L207.235 213.115C211.449 221.44 219.987 226.688 229.317 226.688H266.196C280.793 226.688 292.219 214.119 290.834 199.588L283.235 119.906C283.087 118.347 283.086 116.778 283.234 115.219Z"/></svg><span>mpeg<em>IO</em></span></a>
       <div class="nav-right">
-        <a class="nav-link js-repo" data-path="" href="#">GitHub</a>
+        <a class="icon-link js-repo" data-path="" href="#" aria-label="mpegIO on GitHub" title="Source on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.3v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg>
+        </a>
         <a class="button small dark js-download js-repo" data-path="/releases/latest" href="#">Download</a>
       </div>
     </div>
@@ -76,7 +76,6 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
             Download for Windows
           </a>
-          <a class="button pill outline js-repo" data-path="" href="#">View source</a>
         </div>
         <p class="hero-meta"><span class="js-version">Latest release</span> · Windows 11 · x64</p>
       </div>
@@ -263,6 +262,7 @@
     </div>
   </footer>
 
+  <script src="vendor/lenis.min.js" defer></script>
   <script src="site.js" defer></script>
 </body>
 </html>
