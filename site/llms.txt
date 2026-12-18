@@ -1,0 +1,41 @@
+# mpegIO
+
+> mpegIO is an open-source (GPL-3.0) media converter and editor for Windows, built on FFmpeg. It converts and edits video, photos and audio entirely offline: files are never uploaded, there are no watermarks, no ads and no account. It also ships a command-line tool (`mpegio`) and an MCP server so AI agents can convert and edit media locally, only inside folders the user allows.
+
+- Platform: Windows 11 x64 (Windows 10 with WebView2 should work). Installer about 68 MB, per-user, no admin rights.
+- Price: free and open source (GPL-3.0-or-later). Source: https://github.com/plworkshop/mpegIO
+- Current version: 0.1.0. Download: https://github.com/plworkshop/mpegIO/releases/latest
+- Not yet code-signed: Windows SmartScreen may warn; choose "More info → Run anyway". Not yet in winget.
+- Privacy: works offline; the only network request is an optional update check. Location data is removed from exports by default. Outputs never overwrite existing files.
+
+## What it does
+
+- Video → MP4 (H.264, HEVC), WebM (VP9), MOV (ProRes), MKV (remux), GIF, MP3. Input: MP4, MOV, MKV, WebM, AVI, WMV, FLV, MPEG, TS, M2TS, 3GP and more.
+- Photos → JPG, PNG, WebP, AVIF, TIFF, BMP. Input includes HEIC/HEIF, AVIF, WebP and camera RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF…).
+- Audio → MP3, WAV, AAC, FLAC, OGG, Opus, AIFF.
+- GPU encoding on NVIDIA, Intel and AMD with automatic CPU fallback. Batch conversion of whole folders.
+- Photo editor: crop presets for Instagram, X, TikTok, YouTube, LinkedIn, Facebook, Pinterest, Reddit, Discord; straighten, exposure, colour, tone curves, noise reduction, film grain.
+- Video editor: timeline, split/trim, speed 0.25–4×, extra tracks, picture-in-picture, colour looks, text, captions (.srt/.vtt), crossfades.
+- Audio editor: multitrack, fades, pitch, voice clean-up, loudness normalisation to −14 LUFS.
+- Explorer integration: right-click "Convert with mpegIO".
+
+## Command line and MCP
+
+- `mpegio convert <files or folders> --to <format> [--quality id] [--preset platform/preset] [--trim start-end] [--speed x] [--normalize] [--look name] [--out folder]`
+- `mpegio info`, `mpegio formats`, `mpegio presets`
+- `mpegio mcp --allow <folder>`: MCP server over stdio. Tools: list_formats, list_presets, inspect_media, convert_media.
+- Claude Code: `claude mcp add mpegio -- mpegio mcp --allow ~/Videos`
+- Full reference: https://github.com/plworkshop/mpegIO/blob/main/docs/cli.md
+
+## Guides
+
+- [HEIC to JPG on Windows, offline](https://mpegio.com/heic-to-jpg/)
+- [Compress video without a watermark](https://mpegio.com/compress-video/)
+- [Convert video to GIF](https://mpegio.com/video-to-gif/)
+- [Normalize audio to −14 LUFS](https://mpegio.com/normalize-audio/)
+- [Crop photos and videos for Instagram](https://mpegio.com/crop-for-instagram/)
+
+## Optional
+
+- [README](https://github.com/plworkshop/mpegIO#readme)
+- [Support on Ko-fi](https://ko-fi.com/O5O81WN4E4)

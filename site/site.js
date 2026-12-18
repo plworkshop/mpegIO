@@ -168,8 +168,9 @@
     }, { rootMargin: "-45% 0px -50% 0px" });
     byId.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
     // Above the first section nothing is underlined.
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) links.forEach((a) => a.setAttribute("aria-current", "false")); }, { threshold: 0.4 })
-      .observe(document.querySelector(".js-hero"));
+    const hero = document.querySelector(".js-hero");
+    if (hero) new IntersectionObserver(([e]) => { if (e.isIntersecting) links.forEach((a) => a.setAttribute("aria-current", "false")); }, { threshold: 0.4 })
+      .observe(hero);
   }
 
   // Disclosures: the answer's room is always kept, so opening only fades it in — the page

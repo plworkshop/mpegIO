@@ -3,11 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>mpegIO — video, photo and audio converter and editor</title>
-  <meta name="description" content="Convert and edit video, photos and audio on your own computer. Open source: no ads, no watermarks, no uploads. Built on FFmpeg.">
-  <meta property="og:title" content="mpegIO — convert and edit media, beautifully">
-  <meta property="og:description" content="Open-source media converter and editor. No ads, no watermarks, no uploads.">
+  <title>mpegIO — offline video, photo and audio converter and editor for Windows</title>
+  <meta name="description" content="Convert and edit video, photos (HEIC, RAW) and audio on your own Windows PC. Open source, offline, no uploads, no watermarks, no account. Built on FFmpeg, with a CLI and an MCP server for AI agents.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta property="og:title" content="mpegIO — convert and edit media, offline">
+  <meta property="og:description" content="Open-source media converter and editor for Windows. No uploads, no watermarks, no account. Built on FFmpeg.">
   <link rel="canonical" href="https://mpegio.com/">
+  <link rel="alternate" type="text/plain" href="https://mpegio.com/llms.txt" title="llms.txt">
+  <link rel="sitemap" type="application/xml" href="https://mpegio.com/sitemap.xml">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mpegio.com/">
   <meta property="og:site_name" content="mpegIO">
@@ -22,6 +25,59 @@
   <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script>document.documentElement.classList.add("js")</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://mpegio.com/#app",
+        "name": "mpegIO",
+        "url": "https://mpegio.com/",
+        "description": "Offline media converter and editor for Windows, built on FFmpeg. Converts video, photos (including HEIC and camera RAW) and audio between 30+ formats with GPU encoding, and includes photo, video and audio editors, a command-line tool and an MCP server for AI agents.",
+        "applicationCategory": "MultimediaApplication",
+        "applicationSubCategory": "Media converter",
+        "operatingSystem": "Windows 11 (x64)",
+        "softwareVersion": "0.1.0",
+        "fileSize": "68 MB",
+        "downloadUrl": "https://github.com/plworkshop/mpegIO/releases/latest",
+        "installUrl": "https://github.com/plworkshop/mpegIO/releases/latest",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "image": "https://mpegio.com/media/og.jpg",
+        "screenshot": ["https://mpegio.com/media/convert.webp", "https://mpegio.com/media/photo.webp", "https://mpegio.com/media/video-look.webp"],
+        "featureList": [
+          "Batch convert video to MP4 (H.264, HEVC), WebM, MOV (ProRes), MKV, GIF and MP3",
+          "Convert photos to JPG, PNG, WebP, AVIF, TIFF and BMP, including from HEIC and camera RAW",
+          "Convert audio between MP3, WAV, AAC, FLAC, OGG, Opus and AIFF",
+          "GPU encoding on NVIDIA, Intel and AMD",
+          "Photo editor with social media crop presets, curves and film grain",
+          "Video editor with timeline, captions, picture-in-picture and colour looks",
+          "Multitrack audio editor with loudness normalisation to -14 LUFS",
+          "Command-line tool and MCP server for AI agents",
+          "Works offline; files are never uploaded; location data removed by default"
+        ],
+        "sameAs": ["https://github.com/plworkshop/mpegIO"],
+        "author": { "@id": "https://mpegio.com/#author" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://mpegio.com/#author",
+        "name": "pl.workshop",
+        "url": "https://plworkshop.xyz/",
+        "sameAs": ["https://github.com/plworkshop", "https://ko-fi.com/O5O81WN4E4"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://mpegio.com/#site",
+        "name": "mpegIO",
+        "url": "https://mpegio.com/",
+        "publisher": { "@id": "https://mpegio.com/#author" }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   
@@ -31,14 +87,15 @@
         <a href="#features">Features</a>
         <a href="#formats">Formats</a>
         <a href="#cli">CLI</a>
+        <a href="#faq">FAQ</a>
       </nav>
       <a class="brand" href="#top" aria-label="mpegIO"><svg class="brand-mark" viewBox="0 0 299 235" fill="none" stroke="currentColor" stroke-width="26" aria-hidden="true"><path d="M15.6019 115.219L7.98782 34.9626C6.60959 20.4353 18.0347 7.875 32.6272 7.875H70.0193C79.0863 7.875 87.4276 12.833 91.7605 20.7978L135.897 101.931C139.784 109.077 139.912 117.677 136.238 124.936L91.6007 213.115C87.3867 221.44 78.8491 226.688 69.5187 226.688H32.6404C18.0431 226.688 6.61648 214.119 8.0022 199.588L15.6007 119.906C15.7494 118.347 15.7498 116.778 15.6019 115.219Z"/><path d="M283.234 115.219L290.848 34.9626C292.226 20.4353 280.801 7.875 266.209 7.875H228.817C219.75 7.875 211.408 12.833 207.075 20.7978L162.939 101.931C159.052 109.077 158.924 117.677 162.598 124.936L207.235 213.115C211.449 221.44 219.987 226.688 229.317 226.688H266.196C280.793 226.688 292.219 214.119 290.834 199.588L283.235 119.906C283.087 118.347 283.086 116.778 283.234 115.219Z"/></svg><span>mpeg<em>IO</em></span></a>
       <div class="nav-right">
-        <a class="gh-link js-repo" data-path="" href="#" title="mpegIO on GitHub">
+        <a class="gh-link js-repo" data-path="" href="https://github.com/plworkshop/mpegIO" title="mpegIO on GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
           <span>GitHub</span>
         </a>
-        <a class="button small dark js-download js-repo" data-path="/releases/latest" href="#">Download</a>
+        <a class="button small dark js-download js-repo" data-path="/releases/latest" href="https://github.com/plworkshop/mpegIO/releases/latest">Download</a>
       </div>
     </div>
   </header>
@@ -70,12 +127,12 @@
         </h1>
         <p class="tagline">Video · photos · audio — offline, no ads, no watermarks</p>
         <div class="hero-cta">
-          <a class="button pill dark js-download js-repo" data-path="/releases/latest" href="#">
+          <a class="button pill dark js-download js-repo" data-path="/releases/latest" href="https://github.com/plworkshop/mpegIO/releases/latest">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
             Download for Windows
           </a>
         </div>
-        <p class="hero-meta"><span class="js-version">Latest release</span> · Windows 11 · x64</p>
+        <p class="hero-meta"><span class="js-version">v0.1.0</span> · Windows 11 · x64</p>
       </div>
 
       <div class="scenes" role="group" aria-label="Demo scenes">
@@ -206,7 +263,7 @@
         <h2>Same engine,<br>in a command.</h2>
         <p>The installer adds <code>mpegio</code> to your PATH. <code>mpegio mcp</code> lets Claude and
           other AI agents convert and edit files in folders you allow.</p>
-        <a class="link js-repo" data-path="/blob/main/docs/cli.md" href="#">Read the CLI guide →</a>
+        <a class="link js-repo" data-path="/blob/main/docs/cli.md" href="https://github.com/plworkshop/mpegIO/blob/main/docs/cli.md">Read the CLI guide →</a>
       </div>
       <div class="terminal reveal" aria-label="Command line examples">
         <div class="window-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="title">Terminal</span></div>
@@ -227,6 +284,69 @@
       </div>
     </section>
 
+    <!-- FAQ: plain <details>, readable without JavaScript and by search engines -->
+    <section id="faq" class="faq rails">
+      <header class="section-head reveal">
+        <p class="eyebrow">FAQ</p>
+        <h2>Questions, answered.</h2>
+      </header>
+      <div class="faq-list reveal">
+        <details>
+          <summary>Is mpegIO free?</summary>
+          <p>Yes. mpegIO is open source under GPL-3.0: no trial, no watermark, no account. The source code is on <a href="https://github.com/plworkshop/mpegIO">GitHub</a>.</p>
+        </details>
+        <details>
+          <summary>Does it need the internet?</summary>
+          <p>No. Converting and editing run entirely on your computer. The only network request is the update check, and you can turn it off in Settings.</p>
+        </details>
+        <details>
+          <summary>Are my files uploaded anywhere? Where are results saved?</summary>
+          <p>Nothing is uploaded. Results are saved next to the originals, or in a folder you choose, and an existing file is never overwritten. Location data is removed from exports by default.</p>
+        </details>
+        <details>
+          <summary>Why does Windows say it “protected your PC”?</summary>
+          <p>The installer isn’t code-signed yet, so SmartScreen doesn’t know it. Choose <b>More info → Run anyway</b>. Every release is built from the public source code.</p>
+        </details>
+        <details>
+          <summary>Which Windows versions does it run on?</summary>
+          <p>Windows 11 on x64. Windows 10 with WebView2 should work too.</p>
+        </details>
+        <details>
+          <summary>Is it built on FFmpeg?</summary>
+          <p>Yes. <a href="https://ffmpeg.org">FFmpeg</a> does the decoding and encoding; mpegIO is the interface, presets and editors on top. The app ships its own copy, so there is nothing else to install.</p>
+        </details>
+        <details>
+          <summary>Can I install it with winget?</summary>
+          <p>Not yet: a winget package is on the way. For now, download the installer from <a href="https://github.com/plworkshop/mpegIO/releases/latest">GitHub Releases</a>.</p>
+        </details>
+        <details>
+          <summary>Can AI agents like Claude or Codex use it?</summary>
+          <p>Yes. <code>mpegio mcp --allow &lt;folder&gt;</code> starts an MCP server, so Claude, Codex and other agents can convert and edit files, but only inside the folders you allow. See the <a href="https://github.com/plworkshop/mpegIO/blob/main/docs/cli.md">CLI guide</a>.</p>
+        </details>
+        <details>
+          <summary>How can I support the project?</summary>
+          <p>Buy a coffee on <a href="https://ko-fi.com/O5O81WN4E4">Ko-fi</a>, star the repository on GitHub, or <a href="https://github.com/plworkshop/mpegIO/issues">report a bug</a>. All of it helps.</p>
+        </details>
+      </div>
+      <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "Is mpegIO free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. mpegIO is open source under GPL-3.0: no trial, no watermark, no account. The source code is on GitHub." } },
+          { "@type": "Question", "name": "Does it need the internet?", "acceptedAnswer": { "@type": "Answer", "text": "No. Converting and editing run entirely on your computer. The only network request is the update check, and you can turn it off in Settings." } },
+          { "@type": "Question", "name": "Are my files uploaded anywhere? Where are results saved?", "acceptedAnswer": { "@type": "Answer", "text": "Nothing is uploaded. Results are saved next to the originals, or in a folder you choose, and an existing file is never overwritten. Location data is removed from exports by default." } },
+          { "@type": "Question", "name": "Why does Windows say it “protected your PC”?", "acceptedAnswer": { "@type": "Answer", "text": "The installer isn’t code-signed yet, so SmartScreen doesn’t know it. Choose More info → Run anyway. Every release is built from the public source code." } },
+          { "@type": "Question", "name": "Which Windows versions does it run on?", "acceptedAnswer": { "@type": "Answer", "text": "Windows 11 on x64. Windows 10 with WebView2 should work too." } },
+          { "@type": "Question", "name": "Is it built on FFmpeg?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. FFmpeg does the decoding and encoding; mpegIO is the interface, presets and editors on top. The app ships its own copy, so there is nothing else to install." } },
+          { "@type": "Question", "name": "Can I install it with winget?", "acceptedAnswer": { "@type": "Answer", "text": "Not yet: a winget package is on the way. For now, download the installer from GitHub Releases." } },
+          { "@type": "Question", "name": "Can AI agents like Claude or Codex use it?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. mpegio mcp --allow <folder> starts an MCP server, so Claude, Codex and other agents can convert and edit files, but only inside the folders you allow." } },
+          { "@type": "Question", "name": "How can I support the project?", "acceptedAnswer": { "@type": "Answer", "text": "Buy a coffee on Ko-fi, star the repository on GitHub, or report a bug." } }
+        ]
+      }
+      </script>
+    </section>
+
     <!-- Final CTA -->
     <section class="final rails">
       <div class="final-panel reveal">
@@ -236,7 +356,7 @@
         <h2>Every file. One drop.</h2>
         <p>Open source. Runs on your computer. No account, no watermark.</p>
         <div class="cta">
-          <a class="button light js-download js-repo" data-path="/releases/latest" href="#">Download mpegIO</a>
+          <a class="button light js-download js-repo" data-path="/releases/latest" href="https://github.com/plworkshop/mpegIO/releases/latest">Download mpegIO</a>
           <a class="button glass" href="https://ko-fi.com/O5O81WN4E4">Support on Ko-fi</a>
         </div>
         <div class="note js-note">
@@ -255,12 +375,14 @@
     </div>
     <div class="foot-links">
       <div><h4>Product</h4><a href="#features">Features</a><a href="#formats">Formats</a><a href="#cli">CLI &amp; MCP</a></div>
-      <div><h4>Project</h4><a class="js-repo" data-path="" href="#">Source code</a><a class="js-repo" data-path="/releases" href="#">Releases</a><a class="js-repo" data-path="/issues" href="#">Report a bug</a></div>
+      <div><h4>Guides</h4><a href="/heic-to-jpg/">HEIC to JPG</a><a href="/compress-video/">Compress video</a><a href="/video-to-gif/">Video to GIF</a><a href="/normalize-audio/">Normalize audio</a><a href="/crop-for-instagram/">Crop for Instagram</a></div>
+      <div><h4>Project</h4><a class="js-repo" data-path="" href="https://github.com/plworkshop/mpegIO">Source code</a><a class="js-repo" data-path="/releases" href="https://github.com/plworkshop/mpegIO/releases">Releases</a><a class="js-repo" data-path="/issues" href="https://github.com/plworkshop/mpegIO/issues">Report a bug</a></div>
       <div><h4>Made by</h4><a href="https://plworkshop.xyz/">pl.workshop</a><a href="https://ko-fi.com/O5O81WN4E4">Ko-fi</a></div>
     </div>
   </footer>
 
   <script src="vendor/lenis.min.js" defer></script>
   <script src="site.js" defer></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "83a30d3e9e0849b4a4ccf4d311cd8fde"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

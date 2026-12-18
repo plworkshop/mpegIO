@@ -9,7 +9,7 @@ const root = resolve(fileURLToPath(new URL("../site", import.meta.url)));
 const port = Number(process.argv[2]) || 4180;
 const types = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
-  ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".woff2": "font/woff2", ".svg": "image/svg+xml",
+  ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml",
 };
 
 createServer((req, res) => {
