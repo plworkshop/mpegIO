@@ -2,6 +2,8 @@
   <img src="site/media/readme-hero.webp" width="100%" alt="mpegIO — Drop it. Convert it. Video, photo and audio converter and editor for Windows">
 </a>
 
+<br>
+
 <p align="center">
   <a href="https://github.com/plworkshop/mpegIO/releases/latest">
     <img src="site/media/download-button.png" height="48" alt="Download mpegIO for Windows (.exe)">
