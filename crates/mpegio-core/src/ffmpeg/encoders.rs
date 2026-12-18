@@ -18,6 +18,9 @@ pub enum Backend {
     Qsv,
     /// AMD
     Amf,
+    /// Apple (macOS media engine)
+    #[serde(rename = "videotoolbox")]
+    VideoToolbox,
     /// libx264 / libx265 on the CPU
     Software,
 }
@@ -29,17 +32,23 @@ pub enum Codec {
 }
 
 impl Backend {
-    const HARDWARE: [Backend; 3] = [Backend::Nvenc, Backend::Qsv, Backend::Amf];
+    /// Hardware tried on this platform, in order of preference.
+    #[cfg(target_os = "macos")]
+    const HARDWARE: &[Backend] = &[Backend::VideoToolbox];
+    #[cfg(not(target_os = "macos"))]
+    const HARDWARE: &[Backend] = &[Backend::Nvenc, Backend::Qsv, Backend::Amf];
 
     pub fn encoder(self, codec: Codec) -> &'static str {
         match (codec, self) {
             (Codec::H264, Backend::Nvenc) => "h264_nvenc",
             (Codec::H264, Backend::Qsv) => "h264_qsv",
             (Codec::H264, Backend::Amf) => "h264_amf",
+            (Codec::H264, Backend::VideoToolbox) => "h264_videotoolbox",
             (Codec::H264, Backend::Software) => "libx264",
             (Codec::Hevc, Backend::Nvenc) => "hevc_nvenc",
             (Codec::Hevc, Backend::Qsv) => "hevc_qsv",
             (Codec::Hevc, Backend::Amf) => "hevc_amf",
+            (Codec::Hevc, Backend::VideoToolbox) => "hevc_videotoolbox",
             (Codec::Hevc, Backend::Software) => "libx265",
         }
     }
@@ -58,7 +67,8 @@ impl Encoders {
     pub fn detect(toolchain: &Toolchain) -> Self {
         let pick = |codec| {
             Backend::HARDWARE
-                .into_iter()
+                .iter()
+                .copied()
                 .find(|b| works(toolchain, b.encoder(codec)))
                 .unwrap_or(Backend::Software)
         };

@@ -223,6 +223,8 @@ fn h26x_args(codec: Codec, backend: Backend) -> Vec<&'static str> {
             let (i, p, b) = if hevc { ("23", "25", "27") } else { ("20", "22", "24") };
             vec!["-quality", "quality", "-rc", "cqp", "-qp_i", i, "-qp_p", p, "-qp_b", b]
         }
+        // Constant quality on Apple Silicon's media engine.
+        Backend::VideoToolbox => vec!["-q:v", if hevc { "60" } else { "65" }],
         Backend::Software if hevc => vec!["-preset", "medium", "-crf", "24", "-x265-params", "log-level=error"],
         Backend::Software => vec!["-preset", "medium", "-crf", "20"],
     });

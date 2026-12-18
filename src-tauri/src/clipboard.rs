@@ -5,15 +5,18 @@
 use std::path::{Path, PathBuf};
 
 /// Largest picture put on the clipboard as pixels (the file itself always goes).
+#[cfg_attr(not(windows), allow(dead_code))] // Windows puts files on the clipboard itself
 const MAX_PICTURE_PIXELS: u64 = 40_000_000;
 
 /// Pixels of a still image, ready for the clipboard: PNG bytes and a bottom-up BGRA DIB.
+#[cfg_attr(not(windows), allow(dead_code))] // Windows puts files on the clipboard itself
 struct Picture {
     png: Vec<u8>,
     dib: Vec<u8>,
 }
 
 /// Reads `path` as a still image (by its extension); None if it isn't one or can't be read.
+#[cfg_attr(not(windows), allow(dead_code))] // Windows puts files on the clipboard itself
 fn picture(path: &Path) -> Option<Picture> {
     let ext = path.extension()?.to_str()?.to_ascii_lowercase();
     if !matches!(ext.as_str(), "jpg" | "jpeg" | "png" | "webp" | "bmp" | "tif" | "tiff") {
@@ -54,6 +57,7 @@ fn picture(path: &Path) -> Option<Picture> {
 }
 
 /// `DROPFILES` header + the paths as wide strings, each null-terminated, then one more null.
+#[cfg_attr(not(windows), allow(dead_code))] // Windows puts files on the clipboard itself
 fn drop_files(paths: &[PathBuf]) -> Vec<u8> {
     let mut out = Vec::new();
     out.extend_from_slice(&20u32.to_le_bytes()); // pFiles: offset of the list
@@ -134,9 +138,47 @@ pub fn copy_files(paths: &[PathBuf]) -> Result<(), String> {
     }
 }
 
-#[cfg(not(windows))]
+/// macOS: Finder-style file copy through AppleScript (`osascript`, part of the system). The
+/// paths go in as arguments, never into the script text, so a name can't change the script.
+/// A single picture is put on as an image too, so it pastes where only images are accepted.
+#[cfg(target_os = "macos")]
+pub fn copy_files(paths: &[PathBuf]) -> Result<(), String> {
+    let run = |script: &str| {
+        std::process::Command::new("/usr/bin/osascript")
+            .arg("-e")
+            .arg(script)
+            .args(paths)
+            .output()
+            .is_ok_and(|o| o.status.success())
+    };
+    // One picture: its image data (in its own format) plus the file, like ⌘C on it in Finder.
+    let class = (paths.len() == 1)
+        .then(|| paths[0].extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase))
+        .flatten()
+        .and_then(|ext| match ext.as_str() {
+            "png" => Some("PNGf"),
+            "jpg" | "jpeg" => Some("JPEG"),
+            "tif" | "tiff" => Some("TIFF"),
+            _ => None,
+        });
+    if let Some(class) = class {
+        let script = format!(
+            "on run argv\nset f to POSIX file (item 1 of argv)\nset the clipboard to {{«class furl»:f, «class {class}»:(read f as «class {class}»)}}\nend run"
+        );
+        if run(&script) {
+            return Ok(());
+        }
+    }
+    // Files only (videos, sounds, several files, or a picture that couldn't be read).
+    if run("on run argv\nset fs to {}\nrepeat with p in argv\nset end of fs to (POSIX file (p as text))\nend repeat\nset the clipboard to fs\nend run") {
+        return Ok(());
+    }
+    Err("Couldn't put the file on the clipboard".into())
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn copy_files(_paths: &[PathBuf]) -> Result<(), String> {
-    Err("Copying files is available on Windows for now".into())
+    Err("Copying files isn't available on this system yet".into())
 }
 
 #[cfg(test)]

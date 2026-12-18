@@ -42,3 +42,21 @@ the Windows store (`MPEGIO_SIGN=cert`); see the script header for the variables.
 (key: `~/.mpegio-release-keys/updater.key`, keep it secret and backed up) and writes
 `target/release/bundle/latest.json`. Upload both to a GitHub release tagged `v<version>`.
 
+
+## macOS (Apple Silicon)
+
+The macOS build is made on GitHub Actions (`.github/workflows/macos.yml`, free for this public
+repository): every push that touches the app leaves `mpegIO_<version>_aarch64.dmg` as an artifact
+of the run, and a `v*` tag attaches it to the release. It is ad-hoc signed, not notarized: on first
+launch macOS asks to confirm it in *System Settings → Privacy & Security → Open Anyway*.
+
+To build on a Mac yourself (Xcode command line tools, Rust, Node 22+):
+
+```sh
+npm ci
+npm run setup        # FFmpeg 9.1 for macOS arm64 (static GPL build by Martin Riedl, SHA-256 checked)
+npm run build:mac    # target/release/bundle/dmg/mpegIO_<version>_aarch64.dmg
+```
+
+`src-tauri/tauri.macos.conf.json` (applied automatically on macOS) switches to the system's
+traffic-light window buttons and the .app/.dmg bundle; hardware encoding uses VideoToolbox.

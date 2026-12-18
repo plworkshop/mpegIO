@@ -1,0 +1,51 @@
+# Builds mpegIO for macOS (Apple Silicon): mpegIO.app + a .dmg, ad-hoc signed (not notarized).
+# Every push that touches the app leaves the .dmg as a downloadable artifact of the run;
+# a v* tag also attaches it to that GitHub release.
+name: macOS build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths: ["src/**", "src-tauri/**", "crates/**", "scripts/**", "package.json", "package-lock.json", "Cargo.toml", "Cargo.lock", "index.html", "vite.config.ts", ".github/workflows/macos.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+      - name: FFmpeg 9.1 for macOS arm64 (pinned, SHA-256 checked)
+        run: node scripts/fetch-ffmpeg.mjs
+      - name: Build mpegIO.app and .dmg
+        run: npm run build:mac
+      - name: Check the bundle
+        run: |
+          APP=target/release/bundle/macos/mpegIO.app
+          ls -la "$APP/Contents/MacOS" "$APP/Contents/Resources/bin"
+          "$APP/Contents/MacOS/ffmpeg" -hide_banner -encoders | grep -E "h264_videotoolbox|libx264"
+          codesign --verify --deep --verbose=2 "$APP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mpegIO-macos-arm64
+          path: target/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" target/release/bundle/dmg/*.dmg --clobber

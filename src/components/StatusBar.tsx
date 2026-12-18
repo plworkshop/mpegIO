@@ -13,6 +13,7 @@ import "./StatusBar.css";
 
 const BACKEND: Record<Backend, string> = {
   nvenc: "NVIDIA NVENC",
+  videotoolbox: "Apple VideoToolbox",
   qsv: "Intel Quick Sync",
   amf: "AMD AMF",
   software: "CPU",

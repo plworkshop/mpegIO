@@ -25,7 +25,7 @@ export interface InspectReport {
   truncated: boolean;
 }
 
-export type Backend = "nvenc" | "qsv" | "amf" | "software";
+export type Backend = "nvenc" | "qsv" | "amf" | "videotoolbox" | "software";
 
 export interface MetadataPolicy {
   /** Keep date taken, camera and lens info. */

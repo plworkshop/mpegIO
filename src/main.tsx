@@ -9,6 +9,8 @@ import { installGlobalErrorHandlers } from "./lib/crash";
 import "./styles/global.css";
 
 installGlobalErrorHandlers();
+// macOS draws its own window buttons (traffic lights); the UI makes room for them.
+document.documentElement.dataset.platform = /Mac/.test(navigator.userAgent) ? "mac" : "other";
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>

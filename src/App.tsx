@@ -26,6 +26,7 @@ import {
   appWindow,
   engineStatus,
   getSettings,
+  isMac,
   isTauri,
   openProject,
   pickFiles,
@@ -136,7 +137,7 @@ function TitleBar({
         <button className="titlebar-button" aria-label="Settings" title={settingsOpen ? "Close settings" : "Settings"} aria-pressed={settingsOpen} onClick={onSettings}>
           <Settings2 size={16} />
         </button>
-        {isTauri && (
+        {isTauri && !isMac && (
           <div className="window-controls">
             <button aria-label="Minimize" onClick={appWindow.minimize}>
               <Minus size={14} />

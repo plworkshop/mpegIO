@@ -21,6 +21,12 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* macOS: the system's traffic lights sit at the left of the title bar. */
+[data-platform="mac"] .titlebar {
+  padding-left: 84px;
+  padding-right: 8px;
+}
+
 /* Breadcrumbs: where you are, and the way back. */
 .crumbs {
   display: flex;

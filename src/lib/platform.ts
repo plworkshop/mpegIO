@@ -22,6 +22,8 @@ import type {
 } from "./types";
 
 export const isTauri = "__TAURI_INTERNALS__" in window;
+/** macOS: native traffic-light window buttons, ⌘ shortcuts. */
+export const isMac = /Mac/.test(navigator.userAgent);
 
 type Unlisten = () => void;
 

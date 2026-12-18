@@ -1,0 +1,10 @@
+{
+  "build": {
+    "beforeBuildCommand": "npm run build && node scripts/build-cli.mjs"
+  },
+  "bundle": {
+    "resources": {
+      "binaries/mpegio": "bin/mpegio"
+    }
+  }
+}
