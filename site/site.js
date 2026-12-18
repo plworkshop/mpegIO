@@ -27,16 +27,22 @@
     if (base) a.href = base + (a.dataset.path || "");
     else a.removeAttribute("href");
   }
-  // "Download" goes straight to the installer of the latest release when the API answers.
+  // "Download" goes straight to this OS's file of the latest release when the API answers
+  // (the .exe on Windows, the Apple Silicon .dmg on a Mac); otherwise to the releases page.
   if (repo) {
+    const mac = document.documentElement.dataset.os === "mac";
     fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } })
       .then((r) => (r.ok ? r.json() : null))
       .then((release) => {
         if (!release) return;
-        const exe = (release.assets || []).find((a) => /x64-setup\.exe$/i.test(a.name));
-        if (exe) for (const a of document.querySelectorAll(".js-download")) a.href = exe.browser_download_url;
-        const v = document.querySelector(".js-version");
-        if (v && release.tag_name) v.textContent = release.tag_name;
+        const asset = (re) => (release.assets || []).find((a) => re.test(a.name));
+        const exe = asset(/x64-setup\.exe$/i);
+        const dmg = asset(/_aarch64\.dmg$/i);
+        const set = (sel, file) => { if (file) for (const a of document.querySelectorAll(sel)) a.href = file.browser_download_url; };
+        set(".js-download", mac ? dmg : exe);
+        set(".js-dl-win", exe);
+        set(".js-dl-mac", dmg);
+        if (release.tag_name) for (const v of document.querySelectorAll(".js-version")) v.textContent = release.tag_name;
       })
       .catch(() => {});
   }
@@ -154,6 +160,33 @@
   hero();
   rotator();
   disclosures();
+  copyButtons();
+
+  // Copy buttons (the Mac install command): "Copied" for a moment, then back.
+  function copyButtons() {
+    for (const button of document.querySelectorAll(".js-copy")) {
+      const label = button.querySelector(".copy-label");
+      let timer = 0;
+      const show = (text, ok) => {
+        button.classList.toggle("copied", ok);
+        label.textContent = text;
+        clearTimeout(timer);
+        timer = setTimeout(() => { button.classList.remove("copied"); label.textContent = "Copy"; }, ok ? 1800 : 3200);
+      };
+      button.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(button.dataset.copy); show("Copied", true); return; } catch {}
+        // Clipboard refused (no permission): select the command so ⌘C copies it.
+        const code = button.parentElement.querySelector("code");
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        let copied = false;
+        try { copied = document.execCommand("copy"); } catch {}
+        show(copied ? "Copied" : "Press ⌘C", copied);
+      });
+    }
+  }
   navCurrent();
 
   // The nav link of the section in view stays underlined.

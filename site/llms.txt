@@ -1,11 +1,11 @@
 # mpegIO
 
-> mpegIO is an open-source (GPL-3.0) media converter and editor for Windows, built on FFmpeg. It converts and edits video, photos and audio entirely offline: files are never uploaded, there are no watermarks, no ads and no account. It also ships a command-line tool (`mpegio`) and an MCP server so AI agents can convert and edit media locally, only inside folders the user allows.
+> mpegIO is an open-source (GPL-3.0) media converter and editor for Windows and macOS (Apple Silicon), built on FFmpeg. It converts and edits video, photos and audio entirely offline: files are never uploaded, there are no watermarks, no ads and no account. It also ships a command-line tool (`mpegio`) and an MCP server so AI agents can convert and edit media locally, only inside folders the user allows.
 
-- Platform: Windows 11 x64 (Windows 10 with WebView2 should work). Installer about 68 MB, per-user, no admin rights.
+- Platforms: Windows 11 x64 (Windows 10 with WebView2 should work); macOS on Apple Silicon (M1 or newer), beta. On macOS install with `curl -fsSL https://mpegio.com/install.sh | sh` (checks SHA-256, installs to /Applications, opens without a Gatekeeper warning).
 - Price: free and open source (GPL-3.0-or-later). Source: https://github.com/plworkshop/mpegIO
 - Current version: 0.1.0. Download: https://github.com/plworkshop/mpegIO/releases/latest
-- Not yet code-signed: Windows SmartScreen may warn; choose "More info → Run anyway". Not yet in winget.
+- Not yet code-signed or notarized: Windows SmartScreen may warn ("More info → Run anyway"); a browser-downloaded .dmg needs System Settings → Privacy & Security → Open Anyway once. Not yet in winget.
 - Privacy: works offline; the only network request is an optional update check. Location data is removed from exports by default. Outputs never overwrite existing files.
 
 ## What it does

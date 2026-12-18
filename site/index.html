@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>mpegIO — offline video, photo and audio converter and editor for Windows</title>
-  <meta name="description" content="Convert and edit video, photos (HEIC, RAW) and audio on your own Windows PC. Open source, offline, no uploads, no watermarks, no account. Built on FFmpeg, with a CLI and an MCP server for AI agents.">
+  <title>mpegIO — offline video, photo and audio converter and editor for Windows and Mac</title>
+  <meta name="description" content="Convert and edit video, photos (HEIC, RAW) and audio on your own Windows PC or Mac. Open source, offline, no uploads, no watermarks, no account. Built on FFmpeg, with a CLI and an MCP server for AI agents.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta property="og:title" content="mpegIO — convert and edit media, offline">
-  <meta property="og:description" content="Open-source media converter and editor for Windows. No uploads, no watermarks, no account. Built on FFmpeg.">
+  <meta property="og:description" content="Open-source media converter and editor for Windows and macOS. No uploads, no watermarks, no account. Built on FFmpeg.">
   <link rel="canonical" href="https://mpegio.com/">
   <link rel="alternate" type="text/plain" href="https://mpegio.com/llms.txt" title="llms.txt">
   <link rel="sitemap" type="application/xml" href="https://mpegio.com/sitemap.xml">
@@ -24,7 +24,15 @@
   <link rel="icon" href="media/favicon.png">
   <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <script>document.documentElement.classList.add("js")</script>
+  <script>
+    // Before first paint: "js", and data-os="mac" on a Mac so the Mac download shows with no flash.
+    (function (d, n) {
+      d.classList.add("js");
+      var p = (n.userAgentData && n.userAgentData.platform) || n.platform || "";
+      var mac = /mac/i.test(p) || /Macintosh|Mac OS X/.test(n.userAgent);
+      if (mac && !(n.maxTouchPoints > 1)) d.dataset.os = "mac";
+    })(document.documentElement, navigator);
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -34,10 +42,10 @@
         "@id": "https://mpegio.com/#app",
         "name": "mpegIO",
         "url": "https://mpegio.com/",
-        "description": "Offline media converter and editor for Windows, built on FFmpeg. Converts video, photos (including HEIC and camera RAW) and audio between 30+ formats with GPU encoding, and includes photo, video and audio editors, a command-line tool and an MCP server for AI agents.",
+        "description": "Offline media converter and editor for Windows and macOS (Apple Silicon), built on FFmpeg. Converts video, photos (including HEIC and camera RAW) and audio between 30+ formats with GPU encoding, and includes photo, video and audio editors, a command-line tool and an MCP server for AI agents.",
         "applicationCategory": "MultimediaApplication",
         "applicationSubCategory": "Media converter",
-        "operatingSystem": "Windows 11 (x64)",
+        "operatingSystem": "Windows 11 (x64), macOS (Apple Silicon)",
         "softwareVersion": "0.1.0",
         "fileSize": "68 MB",
         "downloadUrl": "https://github.com/plworkshop/mpegIO/releases/latest",
@@ -129,10 +137,15 @@
         <div class="hero-cta">
           <a class="button pill dark js-download js-repo" data-path="/releases/latest" href="https://github.com/plworkshop/mpegIO/releases/latest">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
-            Download for Windows
+            <span class="only-win">Download for Windows</span><span class="only-mac">Download for Mac</span>
           </a>
+          <div class="install only-mac">
+            <code class="install-cmd">curl -fsSL https://mpegio.com/install.sh | sh</code>
+            <button type="button" class="install-copy js-copy" data-copy="curl -fsSL https://mpegio.com/install.sh | sh" aria-label="Copy the install command"><span class="copy-label" aria-live="polite">Copy</span></button>
+          </div>
         </div>
-        <p class="hero-meta"><span class="js-version">v0.1.0</span> · Windows 11 · x64</p>
+        <p class="hero-meta only-win"><span class="js-version">v0.1.0</span> · Windows 11 · x64 · <a class="js-dl-mac" href="https://github.com/plworkshop/mpegIO/releases/latest">Also for Mac</a></p>
+        <p class="hero-meta only-mac"><span class="js-version">v0.1.0</span> · macOS · Apple Silicon · beta · <a href="https://github.com/plworkshop/mpegIO/blob/main/site/install.sh">What does the command do?</a> · <a class="js-dl-win" href="https://github.com/plworkshop/mpegIO/releases/latest">Also for Windows</a></p>
       </div>
 
       <div class="scenes" role="group" aria-label="Demo scenes">
@@ -308,8 +321,8 @@
           <p>The installer isn’t code-signed yet, so SmartScreen doesn’t know it. Choose <b>More info → Run anyway</b>. Every release is built from the public source code.</p>
         </details>
         <details>
-          <summary>Which Windows versions does it run on?</summary>
-          <p>Windows 11 on x64. Windows 10 with WebView2 should work too.</p>
+          <summary>Which systems does it run on?</summary>
+          <p>Windows 11 on x64 (Windows 10 with WebView2 should work too), and macOS on Apple Silicon (M1 or newer), in beta. On a Mac, the quickest way in is one Terminal command: <code>curl -fsSL https://mpegio.com/install.sh | sh</code>.</p>
         </details>
         <details>
           <summary>Is it built on FFmpeg?</summary>
@@ -337,7 +350,7 @@
           { "@type": "Question", "name": "Does it need the internet?", "acceptedAnswer": { "@type": "Answer", "text": "No. Converting and editing run entirely on your computer. The only network request is the update check, and you can turn it off in Settings." } },
           { "@type": "Question", "name": "Are my files uploaded anywhere? Where are results saved?", "acceptedAnswer": { "@type": "Answer", "text": "Nothing is uploaded. Results are saved next to the originals, or in a folder you choose, and an existing file is never overwritten. Location data is removed from exports by default." } },
           { "@type": "Question", "name": "Why does Windows say it “protected your PC”?", "acceptedAnswer": { "@type": "Answer", "text": "The installer isn’t code-signed yet, so SmartScreen doesn’t know it. Choose More info → Run anyway. Every release is built from the public source code." } },
-          { "@type": "Question", "name": "Which Windows versions does it run on?", "acceptedAnswer": { "@type": "Answer", "text": "Windows 11 on x64. Windows 10 with WebView2 should work too." } },
+          { "@type": "Question", "name": "Which systems does it run on?", "acceptedAnswer": { "@type": "Answer", "text": "Windows 11 on x64 (Windows 10 with WebView2 should work too), and macOS on Apple Silicon (M1 or newer), in beta. On a Mac, the quickest way in is one Terminal command: curl -fsSL https://mpegio.com/install.sh | sh." } },
           { "@type": "Question", "name": "Is it built on FFmpeg?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. FFmpeg does the decoding and encoding; mpegIO is the interface, presets and editors on top. The app ships its own copy, so there is nothing else to install." } },
           { "@type": "Question", "name": "Can I install it with winget?", "acceptedAnswer": { "@type": "Answer", "text": "Not yet: a winget package is on the way. For now, download the installer from GitHub Releases." } },
           { "@type": "Question", "name": "Can AI agents like Claude or Codex use it?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. mpegio mcp --allow <folder> starts an MCP server, so Claude, Codex and other agents can convert and edit files, but only inside the folders you allow." } },
@@ -356,13 +369,26 @@
         <h2>Every file. One drop.</h2>
         <p>Open source. Runs on your computer. No account, no watermark.</p>
         <div class="cta">
-          <a class="button light js-download js-repo" data-path="/releases/latest" href="https://github.com/plworkshop/mpegIO/releases/latest">Download mpegIO</a>
+          <a class="button light js-download js-repo" data-path="/releases/latest" href="https://github.com/plworkshop/mpegIO/releases/latest"><span class="only-win">Download for Windows</span><span class="only-mac">Download for Mac</span></a>
           <a class="button glass" href="https://ko-fi.com/O5O81WN4E4">Support on Ko-fi</a>
         </div>
-        <div class="note js-note">
+        <div class="install only-mac">
+          <code class="install-cmd">curl -fsSL https://mpegio.com/install.sh | sh</code>
+          <button type="button" class="install-copy js-copy" data-copy="curl -fsSL https://mpegio.com/install.sh | sh" aria-label="Copy the install command"><span class="copy-label" aria-live="polite">Copy</span></button>
+        </div>
+        <p class="other-os">
+          <span class="only-win">Windows 11 · x64 · <a class="js-dl-mac" href="https://github.com/plworkshop/mpegIO/releases/latest">Also for Mac (Apple Silicon, beta)</a></span>
+          <span class="only-mac">Recommended: the Terminal install, <a href="https://github.com/plworkshop/mpegIO/blob/main/site/install.sh">what does it do?</a> · <a class="js-dl-win" href="https://github.com/plworkshop/mpegIO/releases/latest">Also for Windows</a></span>
+        </p>
+        <div class="note js-note only-win">
           <button class="note-toggle" type="button" aria-expanded="false" aria-controls="smartscreen-note">Windows says it “protected your PC”?</button>
           <p id="smartscreen-note" class="note-answer" inert>The installer isn’t code-signed yet, so SmartScreen doesn’t know it. Choose <b>More info → Run anyway</b>.
             Every release is built from the public source code.</p>
+        </div>
+        <div class="note js-note only-mac">
+          <button class="note-toggle" type="button" aria-expanded="false" aria-controls="gatekeeper-note">macOS says it can’t check the app?</button>
+          <p id="gatekeeper-note" class="note-answer" inert>mpegIO isn’t notarized by Apple yet. Open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b> (once).
+            Or install with the command above: it opens straight away.</p>
         </div>
       </div>
     </section>

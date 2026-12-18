@@ -617,3 +617,38 @@ footer { display: flex; justify-content: space-between; gap: 48px; flex-wrap: wr
 .table-wrap tbody th { font-weight: 550; color: var(--text-1); }
 .table-wrap td { color: var(--text-2); font-variant-numeric: tabular-nums; }
 .table-wrap tr:last-child > * { border-bottom: 0; }
+
+/* ---------- Per-OS download (data-os="mac" is set in <head> before first paint) ---------- */
+[data-os="mac"] .only-win, html:not([data-os="mac"]) .only-mac { display: none !important; }
+.hero-meta a, .other-os a { color: inherit; pointer-events: auto; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.4); text-underline-offset: 3px; transition: text-decoration-color 220ms var(--hover), color 220ms var(--hover); }
+.hero-meta a:hover, .other-os a:hover { color: #fff; text-decoration-color: currentColor; }
+.hero-meta { line-height: 1.6; max-width: 640px; }
+
+/* One-command Mac install: a code pill with a copy button. The hero column never grows
+   to the command's width (it scrolls inside the pill instead). */
+.hero-text { grid-template-columns: minmax(0, 1fr); }
+.install {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 54px; padding: 0 6px 0 20px;
+  border-radius: 999px; pointer-events: auto;
+  background: rgba(20, 7, 3, 0.22); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff;
+}
+.install-cmd { flex: 1 1 auto; min-width: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; font-size: 13px; }
+.install-cmd::-webkit-scrollbar { display: none; }
+.install-cmd::before { content: "$ "; opacity: 0.6; }
+.install-copy {
+  flex: none; min-width: 72px; height: 42px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  font: 600 13px/1 "Geist", system-ui, sans-serif; color: #140703; background: #fff; border: 0;
+  transition: transform 260ms var(--hover), background-color 260ms var(--hover), color 260ms var(--hover);
+}
+.install-copy:hover { transform: translateY(-1px); }
+.install-copy:active { transform: scale(0.96); transition-duration: 90ms; }
+.install-copy.copied { background: #140703; color: #fff; }
+.install-copy:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.final-panel .install { margin-top: 16px; background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.16); }
+.final-panel .install-copy.copied { background: var(--accent); }
+.other-os { margin-top: 16px; font-size: 14px; color: rgba(255, 255, 255, 0.7); }
+@media (max-width: 560px) {
+  .hero-cta { width: 100%; }
+  .install { width: 100%; min-width: 0; height: 50px; padding-left: 16px; }
+  .install-cmd { font-size: 12px; }
+}

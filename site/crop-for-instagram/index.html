@@ -22,7 +22,15 @@
   <link rel="icon" href="/media/favicon.png">
   <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
-  <script>document.documentElement.classList.add("js")</script>
+  <script>
+    // Before first paint: "js", and data-os="mac" on a Mac so the Mac download shows with no flash.
+    (function (d, n) {
+      d.classList.add("js");
+      var p = (n.userAgentData && n.userAgentData.platform) || n.platform || "";
+      var mac = /mac/i.test(p) || /Macintosh|Mac OS X/.test(n.userAgent);
+      if (mac && !(n.maxTouchPoints > 1)) d.dataset.os = "mac";
+    })(document.documentElement, navigator);
+  </script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -111,7 +119,7 @@
       "@id": "https://mpegio.com/#app",
       "name": "mpegIO",
       "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "Windows 11 (x64)",
+      "operatingSystem": "Windows 11 (x64), macOS (Apple Silicon)",
       "softwareVersion": "0.1.0",
       "downloadUrl": "https://github.com/plworkshop/mpegIO/releases/latest",
       "offers": {
@@ -157,11 +165,11 @@
         <div class="cta">
           <a class="button primary js-download js-repo" data-path="/releases/latest" href="https://github.com/plworkshop/mpegIO/releases/latest">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
-            Download for Windows
+            <span class="only-win">Download for Windows</span><span class="only-mac">Download for Mac</span>
           </a>
           <a class="button ghost" href="/#features">See all features</a>
         </div>
-        <p class="meta"><span class="js-version">v0.1.0</span> · Windows 11 · x64 · open source · built on FFmpeg</p>
+        <p class="meta"><span class="js-version">v0.1.0</span> · Windows 11 · macOS (Apple Silicon, beta) · open source · built on FFmpeg</p>
         <figure class="guide-shot">
         <img src="/media/photo.webp" width="2560" height="1600" alt="Cropping a photo of Bergen for an Instagram post in the mpegIO photo editor" fetchpriority="high">
         <figcaption>The photo editor with an Instagram crop.</figcaption>
