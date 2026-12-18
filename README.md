@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/plworkshop/mpegIO/releases/latest"><img src="https://img.shields.io/github/v/release/plworkshop/mpegIO?style=flat-square&color=FF5A1F&label=release" alt="Latest release"></a>
   <a href="https://github.com/plworkshop/mpegIO/releases"><img src="https://img.shields.io/github/downloads/plworkshop/mpegIO/total?style=flat-square&color=2a2a2e" alt="Downloads"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%2011%20x64-2a2a2e?style=flat-square" alt="Windows 11 x64">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-2a2a2e?style=flat-square" alt="Windows and macOS">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-2a2a2e?style=flat-square" alt="GPL-3.0"></a>
 </p>
 
@@ -81,13 +81,30 @@ is pleasant to use. It is open source under the GPL.
 
 ## Install
 
+### Windows
+
 Download `mpegIO_x.y.z_x64-setup.exe` from the [latest release](https://github.com/plworkshop/mpegIO/releases/latest) and run it.
 It installs for your user only (no admin rights) and updates itself when you allow it.
 
 > The installer is not code-signed yet, so Windows SmartScreen may say "Windows protected your
 > PC". Click **More info → Run anyway**.
 
-Windows 11, x64 (Windows 10 with WebView2 should work too). macOS on Apple Silicon is next.
+Windows 11, x64 (Windows 10 with WebView2 should work too).
+
+### macOS (Apple Silicon) — beta
+
+The quickest way: paste this into Terminal. It downloads the latest release, checks its SHA-256
+and puts mpegIO in Applications ([read the script](site/install.sh)):
+
+```sh
+curl -fsSL https://mpegio.com/install.sh | sh
+```
+
+Or download `mpegIO_x.y.z_aarch64.dmg` from the [latest release](https://github.com/plworkshop/mpegIO/releases/latest)
+and drag mpegIO to Applications. The app isn't notarized by Apple yet, so the first time macOS
+won't open it: go to **System Settings → Privacy & Security** and click **Open Anyway** (once).
+
+macOS 12 or newer, M1 or newer.
 
 ## Privacy
 

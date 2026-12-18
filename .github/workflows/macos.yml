@@ -39,13 +39,24 @@ jobs:
           ls -la "$APP/Contents/MacOS" "$APP/Contents/Resources/bin"
           "$APP/Contents/MacOS/ffmpeg" -hide_banner -encoders | grep -E "h264_videotoolbox|libx264"
           codesign --verify --deep --verbose=2 "$APP"
+      - name: Checksum
+        run: |
+          cd target/release/bundle/dmg
+          for f in *.dmg; do shasum -a 256 "$f" > "$f.sha256"; cat "$f.sha256"; done
       - uses: actions/upload-artifact@v4
         with:
           name: mpegIO-macos-arm64
           path: target/release/bundle/dmg/*.dmg
           if-no-files-found: error
+      # The .dmg (and its checksum) goes onto the release of this version, so it downloads
+      # without a GitHub account and `mpegio.com/install.sh` can find it.
       - name: Attach to the release
-        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" target/release/bundle/dmg/*.dmg --clobber
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="v$(node -p "require('./src-tauri/tauri.conf.json').version")"; fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" target/release/bundle/dmg/*.dmg target/release/bundle/dmg/*.dmg.sha256 --clobber
+          else
+            echo "No release $TAG yet: the .dmg stays an artifact of this run."
+          fi
