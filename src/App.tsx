@@ -6,7 +6,7 @@
 
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { ChevronRight, Film, History, Image as ImageIcon, Keyboard, Minus, Music2, Settings2, Square, X } from "lucide-react";
+import { ChevronRight, Film, Heart, History, Image as ImageIcon, Keyboard, Minus, Music2, Settings2, Square, X } from "lucide-react";
 
 import { AsciiButterfly } from "./components/AsciiButterfly";
 import { DropZone } from "./components/DropZone";
@@ -14,6 +14,7 @@ import { FormatGraph } from "./components/FormatGraph";
 import { SettingsSheet } from "./components/SettingsSheet";
 import { CrashNotice } from "./components/CrashNotice";
 import { UpdateNotice } from "./components/UpdateNotice";
+import { DonateNotice } from "./components/DonateNotice";
 import { StatusBar } from "./components/StatusBar";
 import { applyTheme } from "./lib/theme";
 import { ShortcutsSheet, Tip, typing } from "./components/Shortcuts";
@@ -28,6 +29,7 @@ import {
   getSettings,
   isMac,
   isTauri,
+  openLink,
   openProject,
   pickFiles,
   subscribeToDrops,
@@ -131,6 +133,9 @@ function TitleBar({
         })}
       </nav>
       <div className="titlebar-actions">
+        <button className="titlebar-button donate" aria-label="Support mpegIO on Ko-fi" title="Support mpegIO" onClick={() => void openLink("donate")}>
+          <Heart size={16} />
+        </button>
         <button className="titlebar-button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={onShortcuts}>
           <Keyboard size={16} />
         </button>
@@ -647,6 +652,7 @@ export default function App() {
       )}
       <CrashNotice />
       <UpdateNotice />
+      <DonateNotice />
     </div>
   );
 }

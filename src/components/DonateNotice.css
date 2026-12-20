@@ -1,0 +1,89 @@
+.donate-notice {
+  position: fixed;
+  z-index: 40;
+  right: 16px;
+  bottom: calc(var(--statusbar-h) + 16px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 12px;
+  width: min(380px, calc(100vw - 32px));
+  padding: 14px 14px 12px;
+  border-radius: var(--radius-m);
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid var(--line-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--ink), 0.05),
+    0 24px 48px -20px rgba(var(--shadow), calc(0.9 * var(--shadow-k)));
+}
+
+.donate-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: rgba(255, 90, 31, 0.12);
+}
+
+.donate-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.donate-copy strong {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.donate-copy p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.donate-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.donate-spacer {
+  flex: 1;
+}
+
+.donate-never {
+  font-size: 12px;
+}
+
+.donate-support {
+  border: 1px solid transparent;
+  padding: 6px 12px;
+  border-radius: var(--radius-s);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+  transition: background 140ms, transform 140ms;
+}
+
+.donate-support:hover {
+  background: var(--accent-hot);
+}
+
+.donate-support:active {
+  transform: translateY(1px);
+}
+
+/* Title bar: present all the time, warm only on hover. */
+.titlebar-button.donate:hover {
+  color: var(--accent);
+}
+
+.donate-later {
+  font-size: 12px;
+}
