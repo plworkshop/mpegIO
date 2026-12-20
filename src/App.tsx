@@ -575,6 +575,9 @@ export default function App() {
                 key={report!.files.map((f) => f.id).join()}
                 className="screen"
                 hidden={view !== "graph"}
+                // A target to come back to: switching back while it fades out must not leave it invisible.
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.18 } }}
               >
                 <FormatGraph report={report!} conversion={conversion} onEdit={openEditor} />
