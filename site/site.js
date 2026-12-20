@@ -144,10 +144,15 @@
         const cmd = line.querySelector(".cmd");
         line.classList.add("shown");
         if (cmd) {
+          // The untyped rest stays in the line, hidden, so its width never changes while typing
+          // (no new scrollbar, no rewrapping) and nothing below the terminal moves.
           const text = cmd.textContent;
+          const typed = document.createElement("span");
+          const rest = document.createElement("span");
+          rest.className = "rest";
           cmd.textContent = "";
-          line.appendChild(caret);
-          for (let i = 1; i <= text.length; i++) { cmd.textContent = text.slice(0, i); await wait(18 + Math.random() * 30); }
+          cmd.append(typed, caret, rest);
+          for (let i = 1; i <= text.length; i++) { typed.textContent = text.slice(0, i); rest.textContent = text.slice(i); await wait(18 + Math.random() * 30); }
           await wait(380);
         } else await wait(line.textContent.trim() ? 160 : 60);
       }

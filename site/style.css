@@ -367,14 +367,17 @@ canvas.dots { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 
   border-radius: 16px; overflow: hidden; background: #0c0c0e; border: 1px solid var(--line-strong);
   box-shadow: 0 40px 100px -40px rgba(0, 0, 0, 0.9), 0 0 80px -40px var(--accent-glow);
 }
-.terminal pre { margin: 0; padding: 24px 26px; overflow-x: auto; font-size: 13.5px; line-height: 1.8; min-height: 380px; }
+/* Long commands wrap instead of scrolling: no horizontal scrollbar can ever appear, and since
+   every line is in place from the start (typing only reveals it), the height never changes. */
+.terminal pre { margin: 0; padding: 24px 26px; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.8; min-height: 380px; }
 .terminal .c { color: var(--text-3); }
 .terminal .p { color: var(--accent); }
 .terminal .ok { color: #5ee08a; }
 .terminal .dim { color: var(--text-3); }
 .terminal.typing .line { visibility: hidden; }
 .terminal.typing .line.shown { visibility: visible; }
-.terminal .caret { display: inline-block; width: 8px; height: 1.1em; vertical-align: -2px; margin-left: 2px; background: var(--accent); animation: blink 1s steps(1) infinite; }
+.terminal .caret { display: inline-block; width: 8px; height: 1.1em; vertical-align: -2px; margin-left: 2px; margin-right: -10px; /* takes no room in the line */ background: var(--accent); animation: blink 1s steps(1) infinite; }
+.terminal .rest { visibility: hidden; }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* ---------- Final CTA ---------- */
@@ -596,7 +599,7 @@ footer { display: flex; justify-content: space-between; gap: 48px; flex-wrap: wr
 .checks li { position: relative; padding-left: 28px; color: var(--text-2); }
 .checks li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 12px; height: 6px; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
 .guide-body .terminal { max-width: 760px; }
-.guide-body .terminal pre { min-height: 0; overflow-x: auto; }
+.guide-body .terminal pre { min-height: 0; }
 .more { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .more a { display: flex; align-items: center; min-height: 56px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-1); text-decoration: none; color: var(--text-1); font-weight: 500; transition: border-color 260ms var(--hover), transform 260ms var(--hover); }
 .more a:hover { border-color: rgba(255, 90, 31, 0.5); transform: translateY(-2px); }
