@@ -193,6 +193,7 @@
     }
   }
   navCurrent();
+  accordion();
 
   // The nav link of the section in view stays underlined.
   function navCurrent() {
@@ -209,6 +210,38 @@
     const hero = document.querySelector(".js-hero");
     if (hero) new IntersectionObserver(([e]) => { if (e.isIntersecting) links.forEach((a) => a.setAttribute("aria-current", "false")); }, { threshold: 0.4 })
       .observe(hero);
+  }
+
+  // FAQ: the answer unrolls to its height while it comes out of a blur; closing plays it back.
+  // A click mid-way turns around from where it is. Reduced motion keeps the native toggle.
+  function accordion() {
+    if (reduced || !Element.prototype.animate) return;
+    for (const item of document.querySelectorAll(".faq-list details")) {
+      const answer = item.querySelector("p");
+      let motion = null;
+      item.querySelector("summary").addEventListener("click", (e) => {
+        e.preventDefault();
+        const opening = !item.open || item.classList.contains("closing");
+        const shut = { height: "0px", paddingBottom: "0px", opacity: 0, filter: "blur(6px)" };
+        const look = () => {
+          const { height, paddingBottom, opacity, filter } = getComputedStyle(answer);
+          return { height, paddingBottom, opacity, filter: filter === "none" ? "blur(0px)" : filter };
+        };
+        const from = item.open ? look() : shut;
+        motion?.cancel();
+        item.open = true;
+        const to = opening ? look() : shut;
+        item.classList.add("moving");
+        item.classList.toggle("closing", !opening);
+        motion = answer.animate([from, to], { duration: 300, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "both" });
+        motion.onfinish = () => {
+          if (!opening) item.open = false;
+          item.classList.remove("moving", "closing");
+          motion.cancel();
+          motion = null;
+        };
+      });
+    }
   }
 
   // Disclosures: the answer's room is always kept, so opening only fades it in — the page
