@@ -312,7 +312,7 @@ fn tools() -> Value {
         {
             "name": "convert_media",
             "title": "Convert / edit media",
-            "description": "Converts files to another format, optionally with edits: crop to a social preset, rotate, flip, trim (keep parts), speed, volume, mute, loudness normalization, fades. Writes new files (never overwrites) and returns their paths.",
+            "description": "Converts and edits video, images and audio on this computer. Use it for requests like: make a GIF from a video; trim or cut a video; compress a video for Discord or Telegram (to mp4, quality 720p; it cannot aim for an exact file size); fit a video into an Instagram story with a blurred background (preset + background blur); resize for social networks; extract the audio as MP3; convert HEIC to JPG or MOV to MP4; speed up or slow down a video; add music or a logo; even out the loudness of a recording. Edits, combined freely in one call: crop to a social preset, or the whole video on a black or blurred background with adjustable size (scale) and rounded corners (radius); rotate, flip; trim (keep one or more parts); speed; volume, mute, loudness normalization; fades; colour looks (e.g. cinematic, vintage, noir); background music; a PNG watermark. Images take only preset, rotate and flip; backgrounds, looks and watermarks are for video. Writes new files (never overwrites) and returns their paths.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
