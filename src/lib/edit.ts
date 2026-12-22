@@ -69,7 +69,17 @@ export const EMPTY_RECIPE: EditRecipe = {
   curves: EMPTY_CURVES,
 };
 
-export const platforms = socialPresets.platforms;
+/** Mirrors Rust `Preset`. */
+export interface Preset {
+  id: string;
+  label: string;
+  width: number;
+  height: number;
+  /** What the app's own interface leaves free, as margins in pixels (vertical video presets). */
+  safe?: { top: number; right: number; bottom: number; left: number; corner?: { width: number; height: number } };
+}
+
+export const platforms: { id: string; name: string; presets: Preset[] }[] = socialPresets.platforms;
 
 /** How photos are framed: original, a free crop, or a social preset. */
 export type Framing = { kind: "original" } | { kind: "free" } | { kind: "preset"; platformId: string; presetId: string };

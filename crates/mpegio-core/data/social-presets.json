@@ -11,7 +11,8 @@
       { "id": "post-portrait-34", "label": "Post · 3:4", "width": 1080, "height": 1440 },
       { "id": "post-portrait", "label": "Post · 4:5", "width": 1080, "height": 1350 },
       { "id": "post-square", "label": "Post · Square", "width": 1080, "height": 1080 },
-      { "id": "story", "label": "Story · Reel", "width": 1080, "height": 1920 },
+      { "id": "story", "label": "Story · Reel", "width": 1080, "height": 1920,
+        "safe": { "top": 269, "right": 65, "bottom": 672, "left": 65, "corner": { "width": 227, "height": 768 } } },
       { "id": "post-landscape", "label": "Post · Landscape", "width": 1080, "height": 566 }
     ] },
     { "id": "linkedin", "name": "LinkedIn", "presets": [
@@ -23,17 +24,20 @@
     ] },
     { "id": "youtube", "name": "YouTube", "presets": [
       { "id": "thumbnail", "label": "Thumbnail", "width": 1280, "height": 720 },
-      { "id": "short", "label": "Short", "width": 1080, "height": 1920 },
+      { "id": "short", "label": "Short", "width": 1080, "height": 1920,
+        "safe": { "top": 288, "right": 192, "bottom": 672, "left": 48 } },
       { "id": "banner", "label": "Channel banner", "width": 2560, "height": 1440 }
     ] },
     { "id": "tiktok", "name": "TikTok", "presets": [
-      { "id": "video", "label": "Video", "width": 1080, "height": 1920 },
+      { "id": "video", "label": "Video", "width": 1080, "height": 1920,
+        "safe": { "top": 240, "right": 120, "bottom": 660, "left": 120, "corner": { "width": 300, "height": 1080 } } },
       { "id": "avatar", "label": "Profile photo", "width": 400, "height": 400 }
     ] },
     { "id": "facebook", "name": "Facebook", "presets": [
       { "id": "post-portrait", "label": "Post · Portrait", "width": 1080, "height": 1350 },
       { "id": "post-landscape", "label": "Post · Landscape", "width": 1200, "height": 630 },
-      { "id": "story", "label": "Story", "width": 1080, "height": 1920 },
+      { "id": "story", "label": "Story", "width": 1080, "height": 1920,
+        "safe": { "top": 269, "right": 65, "bottom": 672, "left": 65 } },
       { "id": "cover", "label": "Page cover", "width": 851, "height": 315 }
     ] },
     { "id": "pinterest", "name": "Pinterest", "presets": [

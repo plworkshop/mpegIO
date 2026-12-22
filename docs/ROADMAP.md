@@ -127,6 +127,8 @@ Original plan:
 - ✅ Fit for presets: crop, or the whole video on black / a blurred copy of itself at the full
   preset size, with the video's size on it (25–400%) and rounded corners; CLI `--background`,
   `--scale`, `--radius`
+- ✅ Safe zones for vertical presets (Instagram, TikTok, Shorts, Facebook): a guide over the
+  preview, never exported; new text and captions land inside it, dragged ones catch on its edges
 - ✅ Fades in / out (picture and sound), volume, sound off
 - ✅ Export to MP4 / HEVC / WebM / MOV / GIF or MP3 (sound only) via one FFmpeg filter graph;
   undo / redo; progress in the status bar

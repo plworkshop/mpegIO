@@ -36,6 +36,7 @@ import {
   RotateCw,
   Scissors,
   SkipBack,
+  Smartphone,
   Trash2,
   Undo2,
   Volume2,
@@ -112,9 +113,11 @@ import {
   type VideoRecipe,
 } from "../../lib/video";
 import { Slider } from "./ImageStudio";
+import { insideZone, placeInZone, safeZone, zoneRight, type SafeZone } from "../../lib/safeZone";
 import { FramingPicker } from "./FramingPicker";
+import { SafeZoneGuide } from "./SafeZone";
 import { SectionHead } from "./Hint";
-import { ACCENT_COLORS, CAPTION_DEFAULT, TEXT_COLORS, TEXT_DEFAULT, TEXT_FONTS, TEXT_LENGTH, TEXT_MOTIONS, TEXT_SIZE, drawText, fontAvailable, textMotion, textPng, type TextStyle } from "../../lib/text";
+import { ACCENT_COLORS, CAPTION_DEFAULT, TEXT_COLORS, TEXT_DEFAULT, TEXT_FONTS, TEXT_LENGTH, TEXT_MOTIONS, TEXT_SIZE, drawText, fontAvailable, textMotion, textPng, type TextInk, type TextStyle } from "../../lib/text";
 import { CropFrame } from "./StudioCanvas";
 import { GrainOverlay, LookFilter, useAudioFx, vignetteStyle } from "./effects";
 import { VideoTimeline, type Lane, type Selection } from "./VideoTimeline";
@@ -645,14 +648,14 @@ export function VideoStudio({
   useEffect(() => {
     if (!active && theater) setTheater(false);
   }, [active, theater]);
-  const textCache = useRef(new Map<string, { url: string; aspect: number }>());
+  const textCache = useRef(new Map<string, { url: string; aspect: number; ink: TextInk }>());
   const textRender = (c: TrackClip) => {
     const width = c.rect?.width ?? 0.8;
     const key = `${JSON.stringify(c.text)}|${width.toFixed(4)}|${frameAspect.toFixed(4)}|${fontsReady}`;
     let r = textCache.current.get(key);
     if (!r) {
-      const canvas = drawText(c.text ?? TEXT_DEFAULT, width, frameAspect);
-      r = { url: canvas.toDataURL("image/png"), aspect: canvas.width / canvas.height };
+      const { canvas, ink } = drawText(c.text ?? TEXT_DEFAULT, width, frameAspect);
+      r = { url: canvas.toDataURL("image/png"), aspect: canvas.width / canvas.height, ink };
       textCache.current.set(key, r);
       if (textCache.current.size > 400) textCache.current.delete(textCache.current.keys().next().value as string);
     }
@@ -677,6 +680,28 @@ export function VideoStudio({
     setClipRect(c.id, { x: Math.max(0, left), y: Math.max(0, Math.min(top, 1 - h)), width, radius: c.rect?.radius ?? 0 }, true);
   };
 
+  // ---- safe zone: what the social app's own buttons leave free (vertical presets) ----
+  const zone = useMemo(() => safeZone(framing), [framing]);
+  const [showZone, setShowZone] = useState(() => localStorage.getItem("mpegio.safeZone") !== "off");
+  useEffect(() => localStorage.setItem("mpegio.safeZone", showZone ? "on" : "off"), [showZone]);
+  const textOutside =
+    zone !== null &&
+    clips.some((c) => {
+      if (!c.text || !c.rect || (selectedClip?.id !== c.id && (out < c.at || out >= c.at + clipLength(c)))) return false;
+      const { ink } = textRender(c);
+      const { x, y, width } = c.rect;
+      const height = pipHeight(c, width);
+      return !insideZone(zone, { left: x + ink.left * width, right: x + ink.right * width, top: y + ink.top * height, bottom: y + ink.bottom * height });
+    });
+  /** A new text block at the bottom: of the safe zone (smaller if it has to be), or of the frame. */
+  const atBottom = (clip: TrackClip, fallback: (c: TrackClip) => ClipRect): TrackClip => {
+    if (!zone || !clip.text || !clip.rect) return { ...clip, rect: fallback(clip) };
+    const room = zoneRight(zone, zone.bottom) - zone.left;
+    const k = Math.min(1, room / clip.rect.width);
+    const fitted = { ...clip, text: { ...clip.text, size: Math.max(TEXT_SIZE.min, clip.text.size * k) } };
+    return { ...fitted, rect: placeInZone(zone, "bottom", clip.rect.width * k, (w) => pipHeight({ ...fitted, rect: { x: 0, y: 0, width: w } }, w)) };
+  };
+
   // ---- text and captions (on a video track above the picture) ----
   const textLane = (st: StudioState) => {
     const withText = st.clips.find((c) => c.text)?.lane;
@@ -690,7 +715,8 @@ export function VideoStudio({
     history.commit((st) => {
       const lane = textLane(st);
       const at = Math.max(0, Math.min(out, total - 0.5));
-      const clip: TrackClip = { id, fileId: -1, name: "Text", kind: "video", lane, at, start: 0, end: 3, volume: 0, sourceDuration: 3600, rect: { x: 0.1, y: 0.7, width: 0.8 }, text: { ...TEXT_DEFAULT } };
+      const rect = { x: 0.1, y: 0.7, width: 0.8 };
+      const clip = atBottom({ id, fileId: -1, name: "Text", kind: "video", lane, at, start: 0, end: 3, volume: 0, sourceDuration: 3600, rect, text: { ...TEXT_DEFAULT } }, () => rect);
       return { ...st, clips: [...st.clips, clip], lanes: withLane(st, lane) };
     });
     setSelection({ kind: "clip", id });
@@ -707,9 +733,11 @@ export function VideoStudio({
       const lane = Math.min(16, Math.max(1, ...used) + 1);
       const fresh: TrackClip[] = cues.slice(0, room).map((q) => {
         const clip: TrackClip = { id: uid(), fileId: -1, name: "Caption", kind: "video", lane, at: q.start, start: 0, end: Math.max(0.2, q.end - q.start), volume: 0, sourceDuration: 3600, rect: { x: 0.1, y: 0.8, width: 0.8 }, text: { ...CAPTION_DEFAULT, content: q.text.slice(0, TEXT_LENGTH) } };
-        // Bottom of the frame, whatever the number of lines.
-        const h = pipHeight(clip, 0.8);
-        return { ...clip, rect: { x: 0.1, y: Math.max(0, Math.min(1 - h, 0.93 - h)), width: 0.8 } };
+        // At the bottom, whatever the number of lines.
+        return atBottom(clip, (c) => {
+          const h = pipHeight(c, 0.8);
+          return { x: 0.1, y: Math.max(0, Math.min(1 - h, 0.93 - h)), width: 0.8 };
+        });
       });
       if (!fresh.length) return;
       history.commit((st) => ({ ...st, clips: [...st.clips, ...fresh], lanes: withLane(st, lane) }));
@@ -721,9 +749,14 @@ export function VideoStudio({
   };
   const setText = (id: string, patch: Partial<TextStyle>, commit: boolean) =>
     setClips(clips.map((c) => (c.id === id && c.text ? { ...c, text: { ...c.text, ...patch } } : c)), commit);
-  /** Puts a text block at the top, middle or bottom, centred. */
+  /** Puts a text block at the top, middle or bottom, centred — of the safe zone if there is one. */
   const placeText = (c: TrackClip, where: "top" | "middle" | "bottom") => {
     const w = c.rect?.width ?? 0.8;
+    if (zone) {
+      const heightAt = (width: number) => pipHeight({ ...c, rect: { x: 0, y: 0, width } }, width);
+      setClipRect(c.id, placeInZone(zone, where, w, heightAt), true);
+      return;
+    }
     const h = pipHeight(c, w);
     const y = where === "top" ? 0.07 : where === "middle" ? (1 - h) / 2 : 0.93 - h;
     setClipRect(c.id, { x: (1 - w) / 2, y: Math.max(0, Math.min(1 - h, y)), width: w }, true);
@@ -1025,7 +1058,7 @@ export function VideoStudio({
     const texts: ExportClip[] = [];
     for (const c of clips) {
       if (!c.text || !c.rect || !c.text.content.trim() || c.at >= total - MIN_PART) continue;
-      const image = await addTextImage(await textPng(drawText(c.text, c.rect.width, frameAspect)));
+      const image = await addTextImage(await textPng(drawText(c.text, c.rect.width, frameAspect).canvas));
       texts.push({ fileId: image.id, kind: "image", lane: c.lane, at: c.at, start: 0, end: clipLength(c), volume: 0, rect: c.rect, motion: c.text.motion ?? "fade" });
     }
     return [...base, ...texts];
@@ -1227,9 +1260,11 @@ export function VideoStudio({
                     rect: selectedClip.rect,
                     heightOf: (w: number) => pipHeight(selectedClip, w),
                     onChange: (rect: ClipRect, commit: boolean) => setClipRect(selectedClip.id, rect, commit),
+                    zone: showZone ? zone : null,
                   }
                 : null
             }
+            guide={zone && showZone ? { zone, outside: textOutside } : null}
             overlays={clips
               .filter((c) => c.kind === "video")
               .sort((a, b) => a.lane - b.lane)
@@ -1327,6 +1362,17 @@ export function VideoStudio({
                 onPointerLeave={() => setCompare(false)}
               >
                 <SplitSquareHorizontal size={14} />
+              </button>
+            )}
+            {!audioMain && zone && (
+              <button
+                className="chip small tool-chip"
+                aria-label="Safe zone"
+                title="Safe zone: what the app’s own buttons and caption leave free (only a guide, never exported)"
+                aria-pressed={showZone}
+                onClick={() => setShowZone((on) => !on)}
+              >
+                <Smartphone size={14} />
               </button>
             )}
             {!audioMain && (
@@ -2128,6 +2174,7 @@ function Viewer({
   source,
   overlays,
   pip,
+  guide,
   look,
   mainHidden,
   onMetadata,
@@ -2152,7 +2199,9 @@ function Viewer({
   /** Past the main clip's end: black under the track clips. */
   mainHidden: boolean;
   /** The selected picture-in-picture window, movable and resizable in place. */
-  pip: { rect: ClipRect; heightOf: (width: number) => number; onChange: (rect: ClipRect, commit: boolean) => void } | null;
+  pip: React.ComponentProps<typeof PipFrame> | null;
+  /** The preset's safe zone, shown over the exported frame. */
+  guide: { zone: SafeZone; outside: boolean } | null;
   onMetadata: () => void;
   onError: () => void;
   onCrop: (crop: CropRect, commit: boolean) => void;
@@ -2231,6 +2280,11 @@ function Viewer({
           <GrainOverlay amount={look.grain} />
         </div>
         <span className="fade-veil" data-white={veilWhite || undefined} style={{ opacity: veil }} aria-hidden />
+        {guide && recipe.size && turned && !theater && (
+          <div className="safe-layer" style={{ left: c.x * bw, top: c.y * bh, width: c.width * bw, height: c.height * bh }}>
+            <SafeZoneGuide zone={guide.zone} outside={guide.outside} frame={recipe.size} />
+          </div>
+        )}
         {recipe.crop && turned && !theater && <CropFrame crop={recipe.crop} width={bw} height={bh} full={turned} aspect={aspect} onChange={onCrop} />}
         {pip && !theater && (
           <div className="pip-layer" style={{ left: c.x * bw, top: c.y * bh, width: c.width * bw, height: c.height * bh }}>
@@ -2320,15 +2374,23 @@ function BlurBackdrop({
   );
 }
 
-/** Drag to move a picture-in-picture window; pull the corner to resize it (aspect kept). */
+/** How close to an edge of the safe zone a dragged window snaps to it, screen pixels. */
+const ZONE_SNAP = 7;
+
+/**
+ * Drag to move a picture-in-picture window; pull the corner to resize it (aspect kept).
+ * With a safe zone in view, a moved window catches on the zone's edges.
+ */
 function PipFrame({
   rect,
   heightOf,
   onChange,
+  zone,
 }: {
   rect: ClipRect;
   heightOf: (width: number) => number;
   onChange: (rect: ClipRect, commit: boolean) => void;
+  zone: SafeZone | null;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ mode: "move" | "size"; x0: number; y0: number; rect: ClipRect; last: ClipRect } | null>(null);
@@ -2352,10 +2414,16 @@ function PipFrame({
     let next: ClipRect;
     if (d.mode === "move") {
       const hh = heightOf(d.rect.width);
+      let [x, y] = [d.rect.x + dx, d.rect.y + dy];
+      if (zone) {
+        y = catchOn(y, [zone.top, zone.bottom - hh], ZONE_SNAP / layer.height);
+        const right = zoneRight(zone, y + hh);
+        x = catchOn(x, [zone.left, right - d.rect.width, (zone.left + right - d.rect.width) / 2], ZONE_SNAP / layer.width);
+      }
       next = {
         ...d.rect,
-        x: Math.min(Math.max(d.rect.x + dx, 0), Math.max(0, 1 - d.rect.width)),
-        y: Math.min(Math.max(d.rect.y + dy, 0), Math.max(0, 1 - hh)),
+        x: Math.min(Math.max(x, 0), Math.max(0, 1 - d.rect.width)),
+        y: Math.min(Math.max(y, 0), Math.max(0, 1 - hh)),
       };
     } else {
       let w = Math.min(Math.max(d.rect.width + dx, 0.15), 1 - d.rect.x);
@@ -2385,6 +2453,12 @@ function PipFrame({
       <span className="pip-handle" onPointerDown={begin("size")} />
     </div>
   );
+}
+
+/** `v`, or the nearest of `stops` within `reach` of it. */
+function catchOn(v: number, stops: number[], reach: number): number {
+  const near = stops.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+  return Math.abs(near - v) <= reach ? near : v;
 }
 
 /** The Audio Studio's stage: the whole result as one waveform — click or drag to move. */

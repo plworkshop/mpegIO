@@ -18,6 +18,32 @@ pub struct Preset {
     pub label: String,
     pub width: u32,
     pub height: u32,
+    /// What the app's own interface leaves free of a vertical video (see `SafeZone`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub safe: Option<SafeZone>,
+}
+
+/// Margins, in the preset's pixels, that the app covers with its buttons and caption. A guide
+/// for placing text; it never changes the picture. The networks publish these for ads only:
+/// TikTok's and YouTube's are measured from their official templates, Instagram's and
+/// Facebook's are Meta's 14 / 35 / 6 % (the Reels button corner is measured by practitioners).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SafeZone {
+    pub top: u32,
+    pub right: u32,
+    pub bottom: u32,
+    pub left: u32,
+    /// Block of buttons in the bottom-right corner of the frame.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub corner: Option<SafeCorner>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SafeCorner {
+    pub width: u32,
+    pub height: u32,
 }
 
 impl Preset {
@@ -104,6 +130,16 @@ mod tests {
                 assert!(preset_ids.insert(&p.id), "{}/{} duplicated", platform.id, p.id);
                 assert!((1..=MAX_PRESET_EDGE).contains(&p.width), "{}/{} width", platform.id, p.id);
                 assert!((1..=MAX_PRESET_EDGE).contains(&p.height), "{}/{} height", platform.id, p.id);
+                if let Some(s) = &p.safe {
+                    assert!(s.left + s.right < p.width && s.top + s.bottom < p.height, "{}/{} safe zone", platform.id, p.id);
+                    // The corner cuts into the zone, but leaves some of it on every side.
+                    assert!(
+                        s.corner.as_ref().is_none_or(|c| c.width > s.right && c.height > s.bottom && c.width + s.left < p.width && c.height + s.top < p.height),
+                        "{}/{} safe corner",
+                        platform.id,
+                        p.id
+                    );
+                }
             }
         }
     }

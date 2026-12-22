@@ -118,12 +118,20 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
   return lines;
 }
 
+export interface TextInk {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 /**
  * Draws `style` for a box `boxWidth` wide (a fraction of the frame width) in a frame of
  * shape `aspect` (width / height). The canvas is exactly the box: its width maps to
- * `boxWidth` of the frame, its height follows from the wrapped lines.
+ * `boxWidth` of the frame, its height follows from the wrapped lines. `ink` is the part of the
+ * box the lines take up, without its padding, as fractions of the box.
  */
-export function drawText(style: TextStyle, boxWidth: number, aspect: number): HTMLCanvasElement {
+export function drawText(style: TextStyle, boxWidth: number, aspect: number): { canvas: HTMLCanvasElement; ink: TextInk } {
   const frame = referenceFrame(aspect);
   const fontPx = Math.max(8, style.size * frame.h);
   const width = Math.max(16, Math.round(boxWidth * frame.w));
@@ -173,7 +181,9 @@ export function drawText(style: TextStyle, boxWidth: number, aspect: number): HT
     ctx.fillText(line, x, y);
     ctx.shadowColor = "transparent";
   });
-  return canvas;
+  const widest = Math.min(1, (Math.max(...lines.map((line) => ctx.measureText(line).width)) + (boxed ? padX * 2 : 0)) / width);
+  const left = style.align === "left" ? 0 : style.align === "right" ? 1 - widest : (1 - widest) / 2;
+  return { canvas, ink: { left, right: left + widest, top: padY / height, bottom: 1 - padY / height } };
 }
 
 function withAlpha(hex: string, alpha: number): string {
