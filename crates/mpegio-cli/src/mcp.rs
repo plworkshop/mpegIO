@@ -298,7 +298,7 @@ fn tools() -> Value {
         {
             "name": "list_presets",
             "title": "List social presets",
-            "description": "Social-network sizes (\"platform/preset\", e.g. instagram/story) usable as the preset option of convert_media: a centered crop to the preset's aspect ratio, scaled to its size.",
+            "description": "Social-network sizes (\"platform/preset\", e.g. instagram/story) usable as the preset option of convert_media: a centered crop to the preset's aspect ratio, scaled down to its size. Never scaled up: a smaller source keeps its own pixels (a 1280x720 video as 1080x1920 gives 406x720).",
             "inputSchema": { "type": "object", "properties": {} },
             "annotations": { "readOnlyHint": true }
         },
@@ -320,7 +320,7 @@ fn tools() -> Value {
                     "to": { "type": "string", "description": "Target format id from list_formats, e.g. mp4, webm, gif, jpg, png, webp, mp3, wav." },
                     "quality": { "type": "string", "description": "Quality id from list_formats; default: the best." },
                     "outDir": { "type": "string", "description": "Output folder inside the allowed folders; default: next to each input." },
-                    "preset": { "type": "string", "description": "platform/preset from list_presets (images, video)." },
+                    "preset": { "type": "string", "description": "platform/preset from list_presets (images, video): cropped to its shape, scaled down to its size, never up." },
                     "rotate": { "type": "integer", "enum": [90, 180, 270] },
                     "flip": { "type": "string", "enum": ["h", "v", "hv"] },
                     "trim": { "type": "array", "description": "Parts to keep, in order (video, audio). Seconds; omit end for 'to the end'.", "items": { "type": "object", "properties": { "start": { "type": "number", "minimum": 0 }, "end": { "type": "number", "minimum": 0 } } } },

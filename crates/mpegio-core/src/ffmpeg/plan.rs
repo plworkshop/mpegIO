@@ -81,6 +81,9 @@ pub fn plan(p: &PlanInput) -> Result<Plan> {
             hardware = (backend != Backend::Software).then_some(backend);
             let filtered = a.streams(graph, video, short_side(p.quality));
             a.push_all(h26x_args(codec, backend));
+            if let (Some(recipe), Some(size)) = (p.video_edit, graph.and_then(|g| g.size)) {
+                a.push_all(grain_ceiling(recipe, size, video_edit::frame_rate(p.info), backend));
+            }
             let aac = ["-c:a", "aac", "-b:a", "192k"];
             a.push_all(if filtered { aac.to_vec() } else { audio_copy_or(p.info, "aac", &aac) });
             a.push_all(["-movflags", "+faststart", "-f", "mp4"]);
@@ -235,6 +238,20 @@ fn h26x_args(codec: Codec, backend: Backend) -> Vec<&'static str> {
         args.extend(["-tag:v", "hvc1"]);
     }
     args
+}
+
+/// A bitrate ceiling for exports with film grain. Grain is new noise in every frame, so at
+/// constant quality the encoder spends almost everything on it (720p: 33 Mbit/s instead of
+/// 0.2). Raising the CRF instead would wipe the grain out. Clean video keeps pure constant
+/// quality. Only for encoders whose constant-quality mode honours `-maxrate`.
+fn grain_ceiling(recipe: &VideoRecipe, (w, h): (u32, u32), fps: f64, backend: Backend) -> Vec<String> {
+    const BITS_PER_PIXEL: f64 = 0.25; // 720p30 ≈ 7 Mbit/s, 1080p30 ≈ 15.5 Mbit/s
+    const MIN_KBPS: f64 = 1500.0;
+    if recipe.look.grain <= 0.001 || !matches!(backend, Backend::Software | Backend::Nvenc) {
+        return Vec::new();
+    }
+    let kbps = (f64::from(w) * f64::from(h) * fps * BITS_PER_PIXEL / 1000.0).max(MIN_KBPS);
+    vec!["-maxrate".into(), format!("{kbps:.0}k"), "-bufsize".into(), format!("{:.0}k", kbps * 2.0)]
 }
 
 fn audio_copy_or(info: &MediaInfo, copyable: &str, encode: &[&'static str]) -> Vec<&'static str> {
@@ -487,6 +504,23 @@ mod tests {
         })?;
         assert_eq!(plan.duration, recipe.output_duration(Some(10.0)));
         Ok(plan.args.iter().map(|a| a.to_string_lossy().into_owned()).collect())
+    }
+
+    #[test]
+    fn film_grain_gets_a_bitrate_ceiling_and_clean_video_does_not() {
+        use super::super::video_edit::Look;
+        let grain = VideoRecipe { look: Look { grain: 0.3, ..Default::default() }, ..Default::default() };
+        // 1280×720 × 30 fps × 0.25 bit.
+        let a = edited("mp4", "720p", &grain).unwrap();
+        assert!(has(&a, &["-crf", "20"]) && has(&a, &["-maxrate", "6912k", "-bufsize", "13824k"]), "{a:?}");
+        assert!(has(&edited("mp4-hevc", "source", &grain).unwrap(), &["-maxrate", "15552k"]));
+
+        let clean = VideoRecipe { look: Look { saturation: 0.0, ..Default::default() }, ..Default::default() };
+        assert!(!edited("mp4", "720p", &clean).unwrap().contains(&"-maxrate".to_owned()));
+        // These modes don't combine with a ceiling.
+        for backend in [Backend::Qsv, Backend::Amf, Backend::VideoToolbox] {
+            assert!(grain_ceiling(&grain, (1280, 720), 30.0, backend).is_empty());
+        }
     }
 
     #[test]

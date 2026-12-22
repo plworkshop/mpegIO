@@ -29,7 +29,7 @@ CONVERT OPTIONS
   --to <format>          mp4, webm, mov, gif, jpg, png, webp, avif, mp3, wav, … (mpegio formats)
   --quality <id>         default: the format's best
   --out <folder>         default: next to each file (never overwrites: new names get a number)
-  --preset <p/s>         social preset, centered crop + size, e.g. instagram/story (mpegio presets)
+  --preset <p/s>         social preset: centered crop, scaled down to its size (never up), e.g. instagram/story (mpegio presets)
   --rotate <90|180|270>  --flip <h|v|hv>
   --trim <start-end>     keep a part (repeat to keep several, played in order): 0:05-0:20, 10-, -1:00
   --speed <0.25…4>       --volume <0…2>   --mute   --normalize (−14 LUFS)

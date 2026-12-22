@@ -621,6 +621,8 @@ pub struct Graph {
     pub filter: String,
     pub video: bool,
     pub audio: bool,
+    /// Output picture size, if there is a picture.
+    pub size: Option<(u32, u32)>,
     /// Output length, for progress.
     pub duration: Option<f64>,
 }
@@ -798,6 +800,7 @@ pub fn graph(recipe: &VideoRecipe, info: &MediaInfo, extras: &[MediaInfo], req: 
         a = "[ac]".into();
     }
 
+    let mut size = None;
     if let Some(video) = info.video.as_ref().filter(|_| want_video) {
         let mut f: Vec<String> = Vec::new();
         if let Some(speed) = single_speed {
@@ -832,6 +835,7 @@ pub fn graph(recipe: &VideoRecipe, info: &MediaInfo, extras: &[MediaInfo], req: 
             f.push(format!("scale={sw}:{sh}:flags=lanczos"));
             (w, h) = (sw, sh);
         }
+        size = Some((w, h));
         f.push("setsar=1".into());
         if extend > 0.0 {
             f.push(format!("tpad=stop_mode=add:stop_duration={}", secs(extend)));
@@ -1035,6 +1039,7 @@ pub fn graph(recipe: &VideoRecipe, info: &MediaInfo, extras: &[MediaInfo], req: 
         filter: parts.join(";"),
         video: want_video,
         audio: want_audio,
+        size,
         duration: total,
     })
 }
@@ -1049,10 +1054,14 @@ fn pip_size(width: f64, frame_w: u32, (sw, sh): (u32, u32)) -> (u32, u32) {
     (pw, ph)
 }
 
-/// The source's frame rate for xfade (rounded; 30 if unknown).
+/// The source's frame rate (30 if unknown).
+pub(super) fn frame_rate(info: &MediaInfo) -> f64 {
+    info.video.as_ref().and_then(|v| v.fps).filter(|f| f.is_finite() && *f > 1.0 && *f <= 240.0).unwrap_or(30.0)
+}
+
+/// The source's frame rate for xfade, as text.
 fn fps_of(info: &MediaInfo) -> String {
-    let fps = info.video.as_ref().and_then(|v| v.fps).filter(|f| f.is_finite() && *f > 1.0 && *f <= 240.0).unwrap_or(30.0);
-    let s = format!("{fps:.3}");
+    let s = format!("{:.3}", frame_rate(info));
     s.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
 
