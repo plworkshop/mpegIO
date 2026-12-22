@@ -70,6 +70,8 @@ import { useHistory } from "../../lib/useHistory";
 import { CopyFilesButton } from "../CopyFilesButton";
 import type { FileEntry } from "../../lib/types";
 import {
+  CANVAS_BLUR,
+  CANVAS_SCALE,
   EMPTY_VIDEO_RECIPE,
   MIN_PART,
   clipEnd,
@@ -81,6 +83,7 @@ import {
   NO_TRANSITION,
   clock,
   fadeLevel,
+  fillScale,
   forExport,
   frameVideo,
   kept,
@@ -603,6 +606,7 @@ export function VideoStudio({
 
   // ---- picture in picture ----
   const frameAspect = (() => {
+    if (recipe.canvas && recipe.size) return recipe.size.width / recipe.size.height;
     if (!size) return 16 / 9;
     const turned = rotatedSize(size, recipe.rotate);
     const c = recipe.crop ?? { x: 0, y: 0, width: 1, height: 1 };
@@ -831,6 +835,23 @@ export function VideoStudio({
     });
   const flip = (axis: "flipH" | "flipV") => history.commit((s) => ({ ...s, recipe: { ...s.recipe, [axis]: !s.recipe[axis] } }));
   const setCrop = (crop: CropRect, commit: boolean) => setRecipe({ crop }, commit);
+  /** Crop to the preset (null), or the whole video on a background. */
+  const setBackground = (background: "black" | "blur" | null) =>
+    history.commit((s) => {
+      const canvas = background ? { background, scale: s.recipe.canvas?.scale ?? 1 } : null;
+      const r = { ...s.recipe, canvas };
+      return { ...s, recipe: size ? frameVideo(r, s.framing, size) : r };
+    });
+  const setScale = (scale: number, commit: boolean) =>
+    recipe.canvas && setRecipe({ canvas: { ...recipe.canvas, scale: Math.min(CANVAS_SCALE.max, Math.max(CANVAS_SCALE.min, scale)) } }, commit);
+  // The preset's crop holds fewer pixels than the preset asks for: it exports smaller.
+  const smallCrop = (() => {
+    if (!size || !recipe.size || !recipe.crop) return null;
+    const turned = rotatedSize(size, recipe.rotate);
+    const w = Math.round((turned.w * recipe.crop.width) / 2) * 2;
+    const h = Math.round((turned.h * recipe.crop.height) / 2) * 2;
+    return w < recipe.size.width - 2 && h < recipe.size.height - 2 ? { w, h } : null;
+  })();
 
   // ---- keyboard ----
   // ---- project: save, unsaved changes ----
@@ -1727,6 +1748,52 @@ export function VideoStudio({
             {tab === "frame" && (
               <>
                 <FramingPicker framing={framing} onChoose={chooseFraming} />
+                {recipe.size && (
+                  <section className="slider-group canvas-fit">
+                    <SectionHead
+                      title="Fit"
+                      hint="Crop cuts the video to the preset’s shape. Blur and Black keep all of it, on a blurred copy of itself or on black, at the preset’s full size."
+                    />
+                    <div className="canvas-modes" role="radiogroup" aria-label="How the video fits the frame">
+                      {([null, "blur", "black"] as const).map((b) => (
+                        <button key={b ?? "crop"} role="radio" className="chip small" aria-checked={(recipe.canvas?.background ?? null) === b} onClick={() => setBackground(b)}>
+                          <span className="fit-glyph" data-fit={b ?? "crop"} aria-hidden />
+                          {b === "blur" ? "Blur" : b === "black" ? "Black" : "Crop"}
+                        </button>
+                      ))}
+                    </div>
+                    {smallCrop && (
+                      <p className="panel-note">
+                        This video is small: it exports at {smallCrop.w}×{smallCrop.h}. Blur or Black give the full {recipe.size.width}×{recipe.size.height}.
+                      </p>
+                    )}
+                    {recipe.canvas && size && (
+                      <>
+                        <Slider
+                          label="Video size"
+                          unit="zoom"
+                          min={Math.log2(CANVAS_SCALE.min)}
+                          max={Math.log2(CANVAS_SCALE.max)}
+                          step={0.02}
+                          value={Math.log2(recipe.canvas.scale)}
+                          onChange={(v, c) => setScale(2 ** v, c)}
+                        />
+                        <div className="canvas-sizes">
+                          <button className="chip small" aria-pressed={Math.abs(recipe.canvas.scale - 1) < 0.005} onClick={() => setScale(1, true)}>
+                            Whole video
+                          </button>
+                          <button
+                            className="chip small"
+                            aria-pressed={Math.abs(recipe.canvas.scale - fillScale(rotatedSize(size, recipe.rotate), recipe.size)) < 0.005}
+                            onClick={() => recipe.size && setScale(fillScale(rotatedSize(size, recipe.rotate), recipe.size), true)}
+                          >
+                            Fill frame
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </section>
+                )}
                 <div className="transform-row">
                   <button className="icon-tool labeled" onClick={() => rotate(-90)} title="Rotate left">
                     <RotateCcw size={16} />
@@ -2094,7 +2161,10 @@ function Viewer({
     return () => observer.disconnect();
   }, []);
 
-  const turned = size ? rotatedSize(size, recipe.rotate) : null;
+  const picture = size ? rotatedSize(size, recipe.rotate) : null;
+  // With a background the stage is the preset's frame, and the video sits on it.
+  const canvas = recipe.size ? recipe.canvas : null;
+  const turned = picture && canvas && recipe.size ? { w: recipe.size.width, h: recipe.size.height } : picture;
   const c = recipe.crop ?? { x: 0, y: 0, width: 1, height: 1 };
   const pad = 24;
   // Full screen fits the exported picture (the crop) edge to edge; editing fits the whole frame.
@@ -2105,6 +2175,9 @@ function Viewer({
     : 0;
   const bw = turned ? Math.max(0, turned.w * k) : 0;
   const bh = turned ? Math.max(0, turned.h * k) : 0;
+  const fit = canvas && picture ? Math.min(bw / picture.w, bh / picture.h) * canvas.scale : k;
+  const vw = picture ? picture.w * fit : 0;
+  const vh = picture ? picture.h * fit : 0;
   const sideways = recipe.rotate % 180 === 90;
   const transform = `translate(-50%, -50%) scale(${recipe.flipH ? -1 : 1}, ${recipe.flipV ? -1 : 1}) rotate(${recipe.rotate}deg)`;
 
@@ -2122,6 +2195,7 @@ function Viewer({
       >
         <LookFilter id="mpegio-look" look={look} width={c.width * bw} />
         <div className="picture" style={lookIsNeutral(look) ? undefined : { filter: "url(#mpegio-look)" }}>
+        {canvas?.background === "blur" && size && !mainHidden && <BlurBackdrop videoRef={videoRef} size={size} recipe={recipe} width={bw} height={bh} />}
         {src && (
           <video
             ref={videoRef}
@@ -2131,7 +2205,7 @@ function Viewer({
             playsInline
             onLoadedMetadata={onMetadata}
             onError={onError}
-            style={{ width: sideways ? bh : bw, height: sideways ? bw : bh, transform, visibility: mainHidden ? "hidden" : "visible" }}
+            style={{ width: sideways ? vh : vw, height: sideways ? vw : vh, transform, visibility: mainHidden ? "hidden" : "visible" }}
           />
         )}
         <div className="overlay-layer" style={{ left: c.x * bw, top: c.y * bh, width: c.width * bw, height: c.height * bh }}>
@@ -2162,6 +2236,73 @@ function Viewer({
       </AnimatePresence>
       {source === "failed" && <p className="canvas-message">This video can’t be previewed here, but cutting and export still work.</p>}
     </div>
+  );
+}
+
+/**
+ * The main video filling the frame, blurred — drawn small from the playing <video>, so it is
+ * always in sync. The edges are stretched into a margin, so the blur doesn't fade out there
+ * (as in the export).
+ */
+function BlurBackdrop({
+  videoRef,
+  size,
+  recipe,
+  width,
+  height,
+}: {
+  videoRef: React.RefObject<HTMLVideoElement | null>;
+  size: { w: number; h: number };
+  recipe: VideoRecipe;
+  width: number;
+  height: number;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const { rotate, flipH, flipV } = recipe;
+  const short = Math.min(width, height);
+  const k = short > 0 ? 120 / short : 0;
+  const iw = Math.max(1, Math.round(width * k));
+  const ih = Math.max(1, Math.round(height * k));
+  const m = Math.ceil(120 * CANVAS_BLUR * 3);
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    let raf = 0;
+    let drawn = "";
+    const draw = () => {
+      raf = requestAnimationFrame(draw);
+      const video = videoRef.current;
+      if (!video || video.readyState < 2) return;
+      const now = `${video.currentSrc}|${video.currentTime}`;
+      if (now === drawn) return;
+      drawn = now;
+      const turned = rotatedSize(size, rotate);
+      const cover = Math.max(iw / turned.w, ih / turned.h);
+      ctx.save();
+      ctx.translate(m + iw / 2, m + ih / 2);
+      ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
+      ctx.rotate((rotate * Math.PI) / 180);
+      ctx.drawImage(video, (-size.w * cover) / 2, (-size.h * cover) / 2, size.w * cover, size.h * cover);
+      ctx.restore();
+      ctx.drawImage(canvas, m, m, iw, 1, m, 0, iw, m);
+      ctx.drawImage(canvas, m, m + ih - 1, iw, 1, m, m + ih, iw, m);
+      ctx.drawImage(canvas, m, 0, 1, ih + m * 2, 0, 0, m, ih + m * 2);
+      ctx.drawImage(canvas, m + iw - 1, 0, 1, ih + m * 2, m + iw, 0, m, ih + m * 2);
+    };
+    draw();
+    return () => cancelAnimationFrame(raf);
+  }, [videoRef, size, rotate, flipH, flipV, iw, ih, m]);
+  const edge = k > 0 ? m / k : 0;
+  return (
+    <canvas
+      ref={ref}
+      className="blur-backdrop"
+      width={iw + m * 2}
+      height={ih + m * 2}
+      style={{ left: -edge, top: -edge, width: width + edge * 2, height: height + edge * 2, filter: `blur(${CANVAS_BLUR * short}px)` }}
+      aria-hidden
+    />
   );
 }
 

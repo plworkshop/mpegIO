@@ -1814,3 +1814,54 @@ html.theater-on .titlebar {
   box-shadow: inset 0 0 0 1px var(--accent);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
+
+/* ---------- the whole video on a background ---------- */
+.canvas-frame canvas.blur-backdrop {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+.canvas-modes,
+.canvas-sizes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.canvas-sizes {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.canvas-modes .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+/* A tall frame with a wide video in it. */
+.fit-glyph {
+  position: relative;
+  flex: none;
+  width: 10px;
+  height: 16px;
+  border-radius: 2.5px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.fit-glyph::after {
+  content: "";
+  position: absolute;
+  inset: 5px 0;
+  background: currentColor;
+}
+
+.fit-glyph[data-fit="crop"]::after {
+  inset: 0;
+}
+
+.fit-glyph[data-fit="blur"] {
+  background: linear-gradient(rgba(var(--ink), 0.35), rgba(var(--ink), 0.12));
+}

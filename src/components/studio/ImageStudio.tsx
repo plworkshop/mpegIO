@@ -681,8 +681,8 @@ export function Slider({
   value: number;
   min: number;
   max: number;
-  /** ev: ±stops · pct: ±percent · s: seconds · level: 0–100 % */
-  unit: "ev" | "pct" | "s" | "level" | "x" | "db" | "st" | "deg";
+  /** ev: ±stops · pct: ±percent · s: seconds · level: 0–100 % · zoom: powers of two as a percentage */
+  unit: "ev" | "pct" | "s" | "level" | "x" | "db" | "st" | "deg" | "zoom";
   step?: number;
   /** Value the fill grows from and double-click resets to. */
   neutral?: number;
@@ -696,6 +696,8 @@ export function Slider({
         ? `${value.toFixed(1)} s`
         : unit === "level"
           ? `${Math.round(value * 100)}%`
+          : unit === "zoom"
+            ? `${Math.round(2 ** value * 100)}%`
           : unit === "x"
             ? `${value.toFixed(2).replace(/0$/, "")}×`
             : unit === "db"
@@ -723,6 +725,7 @@ export function Slider({
           max={max}
           step={step}
           value={value}
+          aria-valuetext={shown}
           onChange={(e) => onChange(Number(e.target.value), false)}
           onPointerUp={(e) => onChange(Number((e.target as HTMLInputElement).value), true)}
           onKeyUp={(e) => onChange(Number((e.target as HTMLInputElement).value), true)}

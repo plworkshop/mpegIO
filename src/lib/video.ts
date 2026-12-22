@@ -25,6 +25,8 @@ export interface VideoRecipe {
   flipV: boolean;
   crop: CropRect | null;
   size: { width: number; height: number } | null;
+  /** The whole video on a background of the target size, instead of a crop (presets only). */
+  canvas: Canvas | null;
   fadeIn: number;
   fadeOut: number;
   /** 1 = unchanged, 0 = no sound. Up to 2 (+6 dB) in the editor. */
@@ -35,6 +37,23 @@ export interface VideoRecipe {
   audioFx: AudioFx;
   /** Between kept parts: a dip to black or white (never changes the length). */
   transition: Transition;
+}
+
+/** Mirrors Rust `Canvas`: what shows around the main video, and how big the video is on it. */
+export interface Canvas {
+  background: "black" | "blur";
+  /** 1 = all of the video just fits the frame, 0.25–4; what reaches past the frame is cut off. */
+  scale: number;
+}
+
+export const CANVAS_SCALE = { min: 0.25, max: 4 };
+/** Background blur (sigma) as a fraction of the frame's shorter side (matches Rust). */
+export const CANVAS_BLUR = 0.04;
+
+/** Scale at which a video of display size `turned` covers the whole frame. */
+export function fillScale(turned: { w: number; h: number }, frame: { width: number; height: number }): number {
+  const [x, y] = [frame.width / turned.w, frame.height / turned.h];
+  return Math.min(CANVAS_SCALE.max, Math.max(x, y) / Math.min(x, y));
 }
 
 export interface Transition {
@@ -109,6 +128,7 @@ export const EMPTY_VIDEO_RECIPE: VideoRecipe = {
   flipV: false,
   crop: null,
   size: null,
+  canvas: null,
   fadeIn: 0,
   fadeOut: 0,
   volume: 1,
@@ -224,10 +244,10 @@ export function frameVideo(recipe: VideoRecipe, framing: Framing, size: { w: num
   const found = findPreset(framing);
   if (found) {
     const { width, height } = found.preset;
-    return { ...recipe, crop: centeredCrop(width / height, turned), size: { width, height } };
+    return { ...recipe, crop: recipe.canvas ? null : centeredCrop(width / height, turned), size: { width, height } };
   }
-  if (framing.kind === "free") return { ...recipe, crop: { x: 0, y: 0, width: 1, height: 1 }, size: null };
-  return { ...recipe, crop: null, size: null };
+  if (framing.kind === "free") return { ...recipe, crop: { x: 0, y: 0, width: 1, height: 1 }, size: null, canvas: null };
+  return { ...recipe, crop: null, size: null, canvas: null };
 }
 
 /** Recipe for Rust: no parts when the whole clip is kept. */
@@ -410,6 +430,11 @@ export function sanitizeSnapshot(raw: unknown, kind: "video" | "audio", projectF
   const crop = obj(r.crop);
   const cropOk = ["x", "y", "width", "height"].every((k) => typeof crop[k] === "number" && Number.isFinite(crop[k] as number));
   const size = obj(r.size);
+  const sized = typeof size.width === "number" && typeof size.height === "number";
+  const cv = obj(r.canvas);
+  // A background needs a frame size, and replaces the crop.
+  const canvas: Canvas | null =
+    sized && (cv.background === "black" || cv.background === "blur") ? { background: cv.background, scale: num(cv.scale, CANVAS_SCALE.min, CANVAS_SCALE.max, 1) } : null;
   const l = obj(r.look);
   const fx = obj(r.audioFx);
   const recipe: VideoRecipe = {
@@ -417,7 +442,7 @@ export function sanitizeSnapshot(raw: unknown, kind: "video" | "audio", projectF
     rotate: ([0, 90, 180, 270] as const).find((d) => d === r.rotate) ?? 0,
     flipH: r.flipH === true,
     flipV: r.flipV === true,
-    crop: cropOk
+    crop: cropOk && !canvas
       ? {
           x: num(crop.x, 0, 1, 0),
           y: num(crop.y, 0, 1, 0),
@@ -425,7 +450,8 @@ export function sanitizeSnapshot(raw: unknown, kind: "video" | "audio", projectF
           height: num(crop.height, 0.001, 1, 1),
         }
       : null,
-    size: typeof size.width === "number" && typeof size.height === "number" ? { width: Math.round(num(size.width, 2, 16384, 1080)), height: Math.round(num(size.height, 2, 16384, 1080)) } : null,
+    size: sized ? { width: Math.round(num(size.width, 2, 16384, 1080)), height: Math.round(num(size.height, 2, 16384, 1080)) } : null,
+    canvas,
     fadeIn: num(r.fadeIn, 0, 30, 0),
     fadeOut: num(r.fadeOut, 0, 30, 0),
     volume: num(r.volume, 0, 2, 1),

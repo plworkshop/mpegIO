@@ -124,6 +124,8 @@ Original plan:
 - ✅ Picture in picture: a track video as a window (size, five quick places, drag / resize in
   the preview), exported via FFmpeg overlay
 - ✅ Frame: social presets (same as photos), free crop, rotate 90°, flip
+- ✅ Fit for presets: crop, or the whole video on black / a blurred copy of itself at the full
+  preset size, with the video's size on it (25–400%); CLI `--background`, `--scale`
 - ✅ Fades in / out (picture and sound), volume, sound off
 - ✅ Export to MP4 / HEVC / WebM / MOV / GIF or MP3 (sound only) via one FFmpeg filter graph;
   undo / redo; progress in the status bar

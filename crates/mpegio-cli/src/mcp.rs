@@ -298,7 +298,7 @@ fn tools() -> Value {
         {
             "name": "list_presets",
             "title": "List social presets",
-            "description": "Social-network sizes (\"platform/preset\", e.g. instagram/story) usable as the preset option of convert_media: a centered crop to the preset's aspect ratio, scaled down to its size. Never scaled up: a smaller source keeps its own pixels (a 1280x720 video as 1080x1920 gives 406x720).",
+            "description": "Social-network sizes (\"platform/preset\", e.g. instagram/story) usable as the preset option of convert_media: a centered crop to the preset's aspect ratio, scaled down to its size. Never scaled up: a smaller source keeps its own pixels (a 1280x720 video as 1080x1920 gives 406x720). To get a video at exactly the preset's size, uncropped, add background to convert_media.",
             "inputSchema": { "type": "object", "properties": {} },
             "annotations": { "readOnlyHint": true }
         },
@@ -321,6 +321,8 @@ fn tools() -> Value {
                     "quality": { "type": "string", "description": "Quality id from list_formats; default: the best." },
                     "outDir": { "type": "string", "description": "Output folder inside the allowed folders; default: next to each input." },
                     "preset": { "type": "string", "description": "platform/preset from list_presets (images, video): cropped to its shape, scaled down to its size, never up." },
+                    "background": { "type": "string", "enum": ["black", "blur"], "description": "With preset (video): instead of cropping, put the whole video on a black background or on a blurred copy of itself. The result is exactly the preset's size." },
+                    "scale": { "type": "number", "minimum": 0.25, "maximum": 4, "description": "With background: size of the video on it. 1 (default) = the whole video fits the frame; larger is cut off at the frame's edges." },
                     "rotate": { "type": "integer", "enum": [90, 180, 270] },
                     "flip": { "type": "string", "enum": ["h", "v", "hv"] },
                     "trim": { "type": "array", "description": "Parts to keep, in order (video, audio). Seconds; omit end for 'to the end'.", "items": { "type": "object", "properties": { "start": { "type": "number", "minimum": 0 }, "end": { "type": "number", "minimum": 0 } } } },

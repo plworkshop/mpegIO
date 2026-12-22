@@ -447,6 +447,39 @@ impl Clip {
     }
 }
 
+/// What shows around the main video when it doesn't fill the output frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Background {
+    Black,
+    /// The same video, filling the frame and blurred.
+    Blur,
+}
+
+impl Background {
+    pub fn parse(s: &str) -> Option<Self> {
+        match s {
+            "black" => Some(Self::Black),
+            "blur" => Some(Self::Blur),
+            _ => None,
+        }
+    }
+}
+
+/// Places the whole video on a frame of exactly the recipe's `size` instead of cropping to it.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Canvas {
+    pub background: Background,
+    /// Size of the main video, centered: 1 = all of it just fits the frame. Parts that reach
+    /// past the frame are cut off.
+    pub scale: f64,
+}
+
+pub const CANVAS_SCALE: std::ops::RangeInclusive<f64> = 0.25..=4.0;
+/// Background blur (sigma) as a fraction of the frame's shorter side; the editor uses the same.
+const CANVAS_BLUR: f64 = 0.04;
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct VideoRecipe {
@@ -457,8 +490,11 @@ pub struct VideoRecipe {
     pub flip_h: bool,
     pub flip_v: bool,
     pub crop: Option<CropRect>,
-    /// Target size (e.g. a social preset). Scaled down to fit, never up.
+    /// Target size (e.g. a social preset). Scaled down to fit, never up — unless `canvas` is
+    /// set: then the output is exactly this size.
     pub size: Option<OutputSize>,
+    /// The video on a black or blurred background of the target size.
+    pub canvas: Option<Canvas>,
     /// Fade from / to black (and silence), seconds.
     pub fade_in: f64,
     pub fade_out: f64,
@@ -489,6 +525,7 @@ impl Default for VideoRecipe {
             flip_v: false,
             crop: None,
             size: None,
+            canvas: None,
             fade_in: 0.0,
             fade_out: 0.0,
             volume: 1.0,
@@ -526,6 +563,14 @@ impl VideoRecipe {
             && !((2..=MAX_OUTPUT_EDGE).contains(&s.width) && (2..=MAX_OUTPUT_EDGE).contains(&s.height))
         {
             return bad("output size is out of range");
+        }
+        if let Some(c) = self.canvas {
+            if self.size.is_none() {
+                return bad("a background needs an output size");
+            }
+            if !CANVAS_SCALE.contains(&c.scale) {
+                return bad("video scale must be 0.25–4");
+            }
         }
         let in_range = |v: f64, max: f64| v.is_finite() && (0.0..=max).contains(&v);
         if !in_range(self.fade_in, MAX_FADE) || !in_range(self.fade_out, MAX_FADE) {
@@ -831,7 +876,11 @@ pub fn graph(recipe: &VideoRecipe, info: &MediaInfo, extras: &[MediaInfo], req: 
             f.push(format!("crop={cw}:{ch}:{cx}:{cy}"));
             (w, h) = (cw, ch);
         }
-        if let Some((sw, sh)) = target_size(w, h, recipe.size, req.short_side) {
+        if let (Some(canvas), Some(size)) = (recipe.canvas, recipe.size) {
+            let (fw, fh) = target_size(size.width, size.height, None, req.short_side).unwrap_or((even_px(size.width.into()), even_px(size.height.into())));
+            v = place_on_canvas(&mut parts, &v, &mut f, (w, h), (fw, fh), canvas);
+            (w, h) = (fw, fh);
+        } else if let Some((sw, sh)) = target_size(w, h, recipe.size, req.short_side) {
             f.push(format!("scale={sw}:{sh}:flags=lanczos"));
             (w, h) = (sw, sh);
         }
@@ -1042,6 +1091,53 @@ pub fn graph(recipe: &VideoRecipe, info: &MediaInfo, extras: &[MediaInfo], req: 
         size,
         duration: total,
     })
+}
+
+/// Adds the filters that put a `w`×`h` picture (input label `v`, filters so far in `f`) on a
+/// background of the frame's size. Returns the label to go on from; `f` holds what follows it.
+fn place_on_canvas(parts: &mut Vec<String>, v: &str, f: &mut Vec<String>, (w, h): (u32, u32), (fw, fh): (u32, u32), canvas: Canvas) -> String {
+    let (pw, ph) = (f64::from(w), f64::from(h));
+    let k = (f64::from(fw) / pw).min(f64::from(fh) / ph) * canvas.scale;
+    // What reaches past the frame is cut off first, so big scales stay cheap.
+    let (cw, ch) = (even_px(pw.min(f64::from(fw) / k)).min(w), even_px(ph.min(f64::from(fh) / k)).min(h));
+    let (sw, sh) = (even_px(pw * k).min(fw), even_px(ph * k).min(fh));
+    let mut main = Vec::new();
+    if (cw, ch) != (w, h) {
+        main.push(format!("crop={cw}:{ch}"));
+    }
+    if (sw, sh) != (cw, ch) {
+        main.push(format!("scale={sw}:{sh}:flags=lanczos"));
+    }
+    // Covered edge to edge: no background to draw.
+    let covered = (sw, sh) == (fw, fh);
+    if covered || canvas.background == Background::Black {
+        if !covered {
+            main.push(format!("pad={fw}:{fh}:(ow-iw)/2:(oh-ih)/2:black"));
+        }
+        f.append(&mut main);
+        return v.to_owned();
+    }
+    // Blurred at a quarter of the size: looks the same and is much faster.
+    // Full-resolution colour, or gblur would spread it twice as far as the brightness; 10 bits
+    // against banding.
+    let (bw, bh) = (even_px(f64::from(fw) / 4.0), even_px(f64::from(fh) / 4.0));
+    let sigma = CANVAS_BLUR * f64::from(bw.min(bh));
+    f.push("split[cbg][cfg]".into());
+    parts.push(format!("{v}{}", f.join(",")));
+    f.clear();
+    parts.push(format!(
+        "[cbg]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},format=yuv444p10le,gblur=sigma={sigma:.2}:steps=3,scale={fw}:{fh}:flags=bicubic,setsar=1[cb]"
+    ));
+    main.push("setsar=1".into());
+    parts.push(format!("[cfg]{}[cf]", main.join(",")));
+    parts.push("[cb][cf]overlay=x=(W-w)/2:y=(H-h)/2:format=auto[cv]".into());
+    "[cv]".into()
+}
+
+/// Nearest even pixel count, at least 2.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn even_px(x: f64) -> u32 {
+    ((x / 2.0).round() as u32 * 2).max(2)
 }
 
 /// Window size for a picture-in-picture clip: `width` of the frame, height from the
@@ -1331,6 +1427,38 @@ mod tests {
         let g = graph(&none, &info(1920, 1080, 0, true), &[], GraphRequest { video: true, audio: true, ..Default::default() }).unwrap();
         assert!(!g.filter.contains("fade="), "a straight cut by default");
         assert!(VideoRecipe { transition: Transition { kind: TransitionKind::Black, duration: 5.0 }, ..recipe }.validate().is_err());
+    }
+
+    #[test]
+    fn canvas_places_the_whole_video_on_a_background() {
+        let story = |background, scale| VideoRecipe {
+            size: Some(OutputSize { width: 1080, height: 1920 }),
+            canvas: Some(Canvas { background, scale }),
+            ..Default::default()
+        };
+        let src = info(1280, 720, 0, false);
+
+        let black = g(&story(Background::Black, 1.0), &src).unwrap();
+        assert_eq!(black.filter, "[0:v:0]scale=1080:608:flags=lanczos,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black,setsar=1[v]");
+        assert_eq!(black.size, Some((1080, 1920)), "always the full preset size");
+
+        let blur = g(&story(Background::Blur, 0.5), &src).unwrap();
+        assert!(blur.filter.starts_with("[0:v:0]split[cbg][cfg];[cbg]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,format=yuv444p10le,gblur=sigma=10.80:steps=3,scale=1080:1920"), "{}", blur.filter);
+        assert!(blur.filter.contains("[cfg]scale=540:304:flags=lanczos,setsar=1[cf];[cb][cf]overlay=x=(W-w)/2:y=(H-h)/2:format=auto[cv];[cv]setsar=1[v]"), "{}", blur.filter);
+
+        // Bigger than the frame: cut to it, and no background once it is covered.
+        let wide = g(&story(Background::Blur, 2.0), &src).unwrap();
+        assert!(wide.filter.contains("[cfg]crop=640:720,scale=1080:1216:flags=lanczos"), "{}", wide.filter);
+        let full = g(&story(Background::Blur, 4.0), &src).unwrap();
+        assert_eq!(full.filter, "[0:v:0]crop=320:568,scale=1080:1920:flags=lanczos,setsar=1[v]");
+
+        // A resolution quality caps the frame, not the video inside it.
+        let req = GraphRequest { video: true, audio: false, short_side: Some(720), gif_fps: None };
+        assert_eq!(graph(&story(Background::Black, 1.0), &src, &[], req).unwrap().size, Some((720, 1280)));
+
+        assert!(story(Background::Black, 5.0).validate().is_err());
+        assert!(story(Background::Black, f64::NAN).validate().is_err());
+        assert!(VideoRecipe { size: None, ..story(Background::Black, 1.0) }.validate().is_err());
     }
 
     #[test]

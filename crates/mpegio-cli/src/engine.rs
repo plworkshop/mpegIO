@@ -6,7 +6,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Mutex, PoisonError};
 
 use mpegio_core::{
-    Clip, ClipKind, ClipRect, look_presets,
+    Background, CANVAS_SCALE, Canvas, Clip, ClipKind, ClipRect, look_presets,
     Catalog, Converter, EditRecipe, FileEntry, JobEvent, JobSpec, MediaKind, MetadataPolicy, OutputSize, Segment, SocialPresets, Toolchain,
     VideoRecipe, centered_crop, photo, probe,
 };
@@ -39,6 +39,12 @@ pub struct ConvertOptions {
     /// Social preset "platform/preset", e.g. "instagram/story": centered crop + size.
     #[serde(default)]
     pub preset: Option<String>,
+    /// With a preset (video): the whole video on a "black" or "blur" background, not a crop.
+    #[serde(default)]
+    pub background: Option<String>,
+    /// With a background: size of the video on it, 0.25–4 (1 = all of it fits the frame).
+    #[serde(default)]
+    pub scale: Option<f64>,
     /// Sound volume, 0–2 (1 = unchanged).
     #[serde(default)]
     pub volume: Option<f64>,
@@ -185,6 +191,12 @@ impl Engine {
                 Some(SocialPresets::get().find(platform, id).ok_or_else(|| format!("Unknown preset \"{p}\" — see `mpegio presets`"))?)
             }
         };
+        if options.background.is_some() && preset.is_none() {
+            return Err("--background needs --preset (it sets the size of the frame)".into());
+        }
+        if options.scale.is_some() && options.background.is_none() {
+            return Err("--scale needs --background black or blur".into());
+        }
         let swap = rotate % 180 == 90;
         let name_suffix = preset.map(|p| format!("-{}", options.preset.as_deref().unwrap_or(&p.id).replace('/', "-")));
         let metadata = MetadataPolicy { keep: !options.strip_metadata, remove_location: true };
@@ -198,7 +210,7 @@ impl Engine {
             || options.fade_out.is_some()
             || options.music.is_some();
         let picture_edits = rotate != 0 || flip_h || flip_v || preset.is_some();
-        let video_only = options.look.is_some() || options.watermark.is_some();
+        let video_only = options.look.is_some() || options.watermark.is_some() || options.background.is_some();
 
         let mut spec = JobSpec {
             input: file.path.clone(),
@@ -215,7 +227,7 @@ impl Engine {
         match file.kind {
             MediaKind::Image => {
                 if sound_edits || video_only {
-                    return Err(format!("{}: trim, speed, sound, looks and watermarks are for video and audio", file.name));
+                    return Err(format!("{}: trim, speed, sound, looks, backgrounds and watermarks are for video and audio", file.name));
                 }
                 if picture_edits {
                     let mut recipe = EditRecipe { rotate, flip_h, flip_v, ..Default::default() };
@@ -293,7 +305,16 @@ impl Engine {
         });
         if let Some(p) = preset {
             let (w, h) = frame.ok_or_else(|| format!("{}: no picture to crop", file.name))?;
-            recipe.crop = Some(centered_crop(w, h, p.aspect_ratio()));
+            if let Some(name) = &options.background {
+                let background = Background::parse(name).ok_or_else(|| format!("--background must be black or blur, not \"{name}\""))?;
+                let scale = options.scale.unwrap_or(1.0);
+                if !CANVAS_SCALE.contains(&scale) {
+                    return Err("--scale must be between 0.25 and 4".into());
+                }
+                recipe.canvas = Some(Canvas { background, scale });
+            } else {
+                recipe.crop = Some(centered_crop(w, h, p.aspect_ratio()));
+            }
             recipe.size = Some(OutputSize { width: p.width, height: p.height });
             frame = Some((p.width, p.height));
         }

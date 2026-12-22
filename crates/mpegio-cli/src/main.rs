@@ -30,6 +30,8 @@ CONVERT OPTIONS
   --quality <id>         default: the format's best
   --out <folder>         default: next to each file (never overwrites: new names get a number)
   --preset <p/s>         social preset: centered crop, scaled down to its size (never up), e.g. instagram/story (mpegio presets)
+  --background <b>       with --preset: the whole video on black or blur instead of a crop, at full preset size
+  --scale <0.25…4>       with --background: size of the video on it (1 = all of it fits)
   --rotate <90|180|270>  --flip <h|v|hv>
   --trim <start-end>     keep a part (repeat to keep several, played in order): 0:05-0:20, 10-, -1:00
   --speed <0.25…4>       --volume <0…2>   --mute   --normalize (−14 LUFS)
@@ -111,6 +113,8 @@ fn parse(args: &[String]) -> Result<Args, Usage> {
             "--quality" => out.options.quality = Some(value("--quality")?),
             "--out" => out.options.out_dir = Some(PathBuf::from(value("--out")?)),
             "--preset" => out.options.preset = Some(value("--preset")?.to_lowercase()),
+            "--background" => out.options.background = Some(value("--background")?.to_lowercase()),
+            "--scale" => out.options.scale = Some(number("--scale", value("--scale")?)?),
             "--flip" => out.options.flip = Some(value("--flip")?.to_lowercase()),
             "--rotate" => {
                 let v = value("--rotate")?;
