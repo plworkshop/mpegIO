@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest  # Apple Silicon
+    runs-on: macos-15  # Apple Silicon; jobs for macos-latest kept waiting for a machine until cancelled
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
