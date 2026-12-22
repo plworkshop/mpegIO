@@ -13,7 +13,6 @@
 
 <p align="center">
   <a href="https://github.com/plworkshop/mpegIO/releases/latest"><img src="https://img.shields.io/github/v/release/plworkshop/mpegIO?style=flat-square&color=FF5A1F&label=release" alt="Latest release"></a>
-  <a href="https://github.com/plworkshop/mpegIO/releases"><img src="https://img.shields.io/github/downloads/plworkshop/mpegIO/total?style=flat-square&color=2a2a2e" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-2a2a2e?style=flat-square" alt="Windows and macOS">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-2a2a2e?style=flat-square" alt="GPL-3.0"></a>
 </p>
