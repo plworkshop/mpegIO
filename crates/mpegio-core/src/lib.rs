@@ -26,7 +26,7 @@ pub use exif::MetadataPolicy;
 pub use ffmpeg::Toolchain;
 pub use ffmpeg::encoders::{Backend, Encoders};
 pub use ffmpeg::probe::{MediaInfo, probe};
-pub use ffmpeg::video_edit::{Background, CANVAS_SCALE, Canvas, Clip, ClipKind, ClipRect, Look, Motion, Segment, VideoRecipe, look_presets};
+pub use ffmpeg::video_edit::{Background, CANVAS_RADIUS, CANVAS_SCALE, Canvas, Clip, ClipKind, ClipRect, Look, Motion, Segment, VideoRecipe, look_presets};
 pub use inspect::{FileEntry, InspectLimits, InspectReport, SkipReason, Skipped, inspect_paths};
 pub use media::MediaKind;
 pub use presets::{Platform, Preset, SocialPresets, centered_crop};

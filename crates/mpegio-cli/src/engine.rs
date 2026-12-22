@@ -6,7 +6,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Mutex, PoisonError};
 
 use mpegio_core::{
-    Background, CANVAS_SCALE, Canvas, Clip, ClipKind, ClipRect, look_presets,
+    Background, CANVAS_RADIUS, CANVAS_SCALE, Canvas, Clip, ClipKind, ClipRect, look_presets,
     Catalog, Converter, EditRecipe, FileEntry, JobEvent, JobSpec, MediaKind, MetadataPolicy, OutputSize, Segment, SocialPresets, Toolchain,
     VideoRecipe, centered_crop, photo, probe,
 };
@@ -45,6 +45,9 @@ pub struct ConvertOptions {
     /// With a background: size of the video on it, 0.25–4 (1 = all of it fits the frame).
     #[serde(default)]
     pub scale: Option<f64>,
+    /// With a background: rounded corners of the video, 0–0.5 of its shorter side.
+    #[serde(default)]
+    pub radius: Option<f64>,
     /// Sound volume, 0–2 (1 = unchanged).
     #[serde(default)]
     pub volume: Option<f64>,
@@ -197,6 +200,9 @@ impl Engine {
         if options.scale.is_some() && options.background.is_none() {
             return Err("--scale needs --background black or blur".into());
         }
+        if options.radius.is_some() && options.background.is_none() {
+            return Err("--radius needs --background black or blur (it shows in the corners)".into());
+        }
         let swap = rotate % 180 == 90;
         let name_suffix = preset.map(|p| format!("-{}", options.preset.as_deref().unwrap_or(&p.id).replace('/', "-")));
         let metadata = MetadataPolicy { keep: !options.strip_metadata, remove_location: true };
@@ -311,7 +317,11 @@ impl Engine {
                 if !CANVAS_SCALE.contains(&scale) {
                     return Err("--scale must be between 0.25 and 4".into());
                 }
-                recipe.canvas = Some(Canvas { background, scale });
+                let radius = options.radius.unwrap_or(0.0);
+                if !CANVAS_RADIUS.contains(&radius) {
+                    return Err("--radius must be between 0 and 0.5".into());
+                }
+                recipe.canvas = Some(Canvas { background, scale, radius });
             } else {
                 recipe.crop = Some(centered_crop(w, h, p.aspect_ratio()));
             }

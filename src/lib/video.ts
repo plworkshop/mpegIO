@@ -44,9 +44,12 @@ export interface Canvas {
   background: "black" | "blur";
   /** 1 = all of the video just fits the frame, 0.25–4; what reaches past the frame is cut off. */
   scale: number;
+  /** Rounded corners: radius as a fraction of the shorter side of the visible video (0–0.5). */
+  radius: number;
 }
 
 export const CANVAS_SCALE = { min: 0.25, max: 4 };
+export const CANVAS_RADIUS = { min: 0, max: 0.5 };
 /** Background blur (sigma) as a fraction of the frame's shorter side (matches Rust). */
 export const CANVAS_BLUR = 0.04;
 
@@ -434,7 +437,7 @@ export function sanitizeSnapshot(raw: unknown, kind: "video" | "audio", projectF
   const cv = obj(r.canvas);
   // A background needs a frame size, and replaces the crop.
   const canvas: Canvas | null =
-    sized && (cv.background === "black" || cv.background === "blur") ? { background: cv.background, scale: num(cv.scale, CANVAS_SCALE.min, CANVAS_SCALE.max, 1) } : null;
+    sized && (cv.background === "black" || cv.background === "blur") ? { background: cv.background, scale: num(cv.scale, CANVAS_SCALE.min, CANVAS_SCALE.max, 1), radius: num(cv.radius, CANVAS_RADIUS.min, CANVAS_RADIUS.max, 0) } : null;
   const l = obj(r.look);
   const fx = obj(r.audioFx);
   const recipe: VideoRecipe = {

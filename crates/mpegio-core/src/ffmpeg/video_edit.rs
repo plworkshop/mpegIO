@@ -474,9 +474,14 @@ pub struct Canvas {
     /// Size of the main video, centered: 1 = all of it just fits the frame. Parts that reach
     /// past the frame are cut off.
     pub scale: f64,
+    /// Rounded corners of the main video, showing the background: radius as a fraction of the
+    /// shorter side of its visible part (0 = square, 0.5 = fully round).
+    #[serde(default)]
+    pub radius: f64,
 }
 
 pub const CANVAS_SCALE: std::ops::RangeInclusive<f64> = 0.25..=4.0;
+pub const CANVAS_RADIUS: std::ops::RangeInclusive<f64> = 0.0..=0.5;
 /// Background blur (sigma) as a fraction of the frame's shorter side; the editor uses the same.
 const CANVAS_BLUR: f64 = 0.04;
 
@@ -570,6 +575,9 @@ impl VideoRecipe {
             }
             if !CANVAS_SCALE.contains(&c.scale) {
                 return bad("video scale must be 0.25–4");
+            }
+            if !CANVAS_RADIUS.contains(&c.radius) {
+                return bad("corner radius must be 0–0.5");
             }
         }
         let in_range = |v: f64, max: f64| v.is_finite() && (0.0..=max).contains(&v);
@@ -919,10 +927,9 @@ pub fn graph(recipe: &VideoRecipe, info: &MediaInfo, extras: &[MediaInfo], req: 
                         let mut fit = format!("scale={pw}:{ph}");
                         let radius = (r.radius * f64::from(pw)).min(f64::from(pw.min(ph)) / 2.0);
                         if radius >= 1.0 {
-                            // Anti-aliased rounded corners: alpha falls off over one pixel at the arc.
                             fit.push_str(&format!(
-                                ",format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*clip({r:.2}+0.5-hypot(max(0,abs(X+0.5-W/2)-(W/2-{r:.2})),max(0,abs(Y+0.5-H/2)-(H/2-{r:.2}))),0,1)'",
-                                r = radius
+                                ",format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*{}'",
+                                rounded_rect(pw, ph, radius)
                             ));
                         }
                         (fit, round_px(r.x * f64::from(w)), round_px(r.y * f64::from(h)), Some((pw, ph)))
@@ -1108,30 +1115,54 @@ fn place_on_canvas(parts: &mut Vec<String>, v: &str, f: &mut Vec<String>, (w, h)
     if (sw, sh) != (cw, ch) {
         main.push(format!("scale={sw}:{sh}:flags=lanczos"));
     }
+    let radius = canvas.radius * f64::from(sw.min(sh));
+    let rounded = radius >= 1.0;
     // Covered edge to edge: no background to draw.
     let covered = (sw, sh) == (fw, fh);
-    if covered || canvas.background == Background::Black {
+    if !rounded && (covered || canvas.background == Background::Black) {
         if !covered {
             main.push(format!("pad={fw}:{fh}:(ow-iw)/2:(oh-ih)/2:black"));
         }
         f.append(&mut main);
         return v.to_owned();
     }
-    // Blurred at a quarter of the size: looks the same and is much faster.
-    // Full-resolution colour, or gblur would spread it twice as far as the brightness; 10 bits
-    // against banding.
-    let (bw, bh) = (even_px(f64::from(fw) / 4.0), even_px(f64::from(fh) / 4.0));
-    let sigma = CANVAS_BLUR * f64::from(bw.min(bh));
     f.push("split[cbg][cfg]".into());
     parts.push(format!("{v}{}", f.join(",")));
     f.clear();
-    parts.push(format!(
-        "[cbg]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},format=yuv444p10le,gblur=sigma={sigma:.2}:steps=3,scale={fw}:{fh}:flags=bicubic,setsar=1[cb]"
-    ));
+    let background = match canvas.background {
+        // Only the padding beside a scrap of the video: black in its own colour range, in time
+        // with its frames.
+        Background::Black => format!("crop=2:2,format=yuv444p10le,pad={}:{fh}:0:0:black,crop={fw}:{fh}:2:0", fw + 2),
+        // Blurred at a quarter of the size: looks the same and is much faster.
+        // Full-resolution colour, or gblur would spread it twice as far as the brightness; 10
+        // bits against banding.
+        Background::Blur => {
+            let (bw, bh) = (even_px(f64::from(fw) / 4.0), even_px(f64::from(fh) / 4.0));
+            let sigma = CANVAS_BLUR * f64::from(bw.min(bh));
+            format!("scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},format=yuv444p10le,gblur=sigma={sigma:.2}:steps=3,scale={fw}:{fh}:flags=bicubic")
+        }
+    };
+    parts.push(format!("[cbg]{background},setsar=1{}[cb]", if rounded { ",format=yuv444p10le" } else { "" }));
+    if rounded {
+        // Mixed by a mask drawn once and held: alpha would take the picture down to 8 bits.
+        main.push("format=yuv444p10le".into());
+        if !covered {
+            main.push(format!("pad={fw}:{fh}:(ow-iw)/2:(oh-ih)/2:black"));
+        }
+        let mask = format!("1023*{}", rounded_rect(sw, sh, radius));
+        parts.push(format!("color=black:s={fw}x{fh}:r=1:d=1,format=yuv444p10le,geq=lum='{mask}':cb='{mask}':cr='{mask}'[cm]"));
+    }
     main.push("setsar=1".into());
     parts.push(format!("[cfg]{}[cf]", main.join(",")));
-    parts.push("[cb][cf]overlay=x=(W-w)/2:y=(H-h)/2:format=auto[cv]".into());
+    parts.push(if rounded { "[cb][cf][cm]maskedmerge[cv]".into() } else { "[cb][cf]overlay=x=(W-w)/2:y=(H-h)/2:format=auto[cv]".into() });
     "[cv]".into()
+}
+
+/// `geq` expression: 1 inside a centered `w`×`h` rectangle with rounded corners, 0 outside,
+/// falling off over one pixel at the arc (anti-aliased).
+fn rounded_rect(w: u32, h: u32, radius: f64) -> String {
+    let (x, y) = (f64::from(w) / 2.0 - radius, f64::from(h) / 2.0 - radius);
+    format!("clip({radius:.2}+0.5-hypot(max(0,abs(X+0.5-W/2)-{x:.2}),max(0,abs(Y+0.5-H/2)-{y:.2})),0,1)")
 }
 
 /// Nearest even pixel count, at least 2.
@@ -1433,7 +1464,7 @@ mod tests {
     fn canvas_places_the_whole_video_on_a_background() {
         let story = |background, scale| VideoRecipe {
             size: Some(OutputSize { width: 1080, height: 1920 }),
-            canvas: Some(Canvas { background, scale }),
+            canvas: Some(Canvas { background, scale, radius: 0.0 }),
             ..Default::default()
         };
         let src = info(1280, 720, 0, false);
@@ -1459,6 +1490,36 @@ mod tests {
         assert!(story(Background::Black, 5.0).validate().is_err());
         assert!(story(Background::Black, f64::NAN).validate().is_err());
         assert!(VideoRecipe { size: None, ..story(Background::Black, 1.0) }.validate().is_err());
+    }
+
+    #[test]
+    fn canvas_rounds_the_corners_of_the_video() {
+        let story = |background, scale, radius| VideoRecipe {
+            size: Some(OutputSize { width: 1080, height: 1920 }),
+            canvas: Some(Canvas { background, scale, radius }),
+            ..Default::default()
+        };
+        let src = info(1280, 720, 0, false);
+
+        // 10% of the shorter side of the 1080×608 video.
+        let blur = g(&story(Background::Blur, 1.0, 0.1), &src).unwrap();
+        assert!(blur.filter.contains("geq=lum='1023*clip(60.80+0.5-hypot(max(0,abs(X+0.5-W/2)-479.20),max(0,abs(Y+0.5-H/2)-243.20)),0,1)'"), "{}", blur.filter);
+        assert!(blur.filter.contains("pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black,setsar=1[cf];[cb][cf][cm]maskedmerge[cv]"), "{}", blur.filter);
+        assert_eq!(blur.size, Some((1080, 1920)));
+
+        let black = g(&story(Background::Black, 1.0, 0.1), &src).unwrap();
+        assert!(black.filter.contains("pad=1082:1920:0:0:black,crop=1080:1920:2:0,setsar=1") && black.filter.contains("maskedmerge"), "{}", black.filter);
+
+        // The video fills the frame: the background still shows in its corners.
+        let full = g(&story(Background::Blur, 4.0, 0.5), &src).unwrap();
+        assert!(full.filter.contains("gblur") && full.filter.contains("clip(540.00+0.5-") && !full.filter.contains("pad="), "{}", full.filter);
+
+        assert!(story(Background::Black, 1.0, 0.6).validate().is_err());
+        assert!(story(Background::Black, 1.0, -0.1).validate().is_err());
+        assert!(story(Background::Black, 1.0, f64::NAN).validate().is_err());
+
+        // Projects saved before there was a radius still load.
+        assert_eq!(serde_json::from_str::<Canvas>(r#"{"background":"blur","scale":1}"#).unwrap().radius, 0.0);
     }
 
     #[test]

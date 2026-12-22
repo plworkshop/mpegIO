@@ -71,6 +71,7 @@ import { CopyFilesButton } from "../CopyFilesButton";
 import type { FileEntry } from "../../lib/types";
 import {
   CANVAS_BLUR,
+  CANVAS_RADIUS,
   CANVAS_SCALE,
   EMPTY_VIDEO_RECIPE,
   MIN_PART,
@@ -838,7 +839,7 @@ export function VideoStudio({
   /** Crop to the preset (null), or the whole video on a background. */
   const setBackground = (background: "black" | "blur" | null) =>
     history.commit((s) => {
-      const canvas = background ? { background, scale: s.recipe.canvas?.scale ?? 1 } : null;
+      const canvas = background ? { background, scale: s.recipe.canvas?.scale ?? 1, radius: s.recipe.canvas?.radius ?? 0 } : null;
       const r = { ...s.recipe, canvas };
       return { ...s, recipe: size ? frameVideo(r, s.framing, size) : r };
     });
@@ -1790,6 +1791,15 @@ export function VideoStudio({
                             Fill frame
                           </button>
                         </div>
+                        <Slider
+                          label="Corners"
+                          unit="level"
+                          min={CANVAS_RADIUS.min}
+                          max={CANVAS_RADIUS.max}
+                          step={0.005}
+                          value={recipe.canvas.radius}
+                          onChange={(radius, c) => recipe.canvas && setRecipe({ canvas: { ...recipe.canvas, radius } }, c)}
+                        />
                       </>
                     )}
                   </section>
@@ -2179,6 +2189,10 @@ function Viewer({
   const vw = picture ? picture.w * fit : 0;
   const vh = picture ? picture.h * fit : 0;
   const sideways = recipe.rotate % 180 === 90;
+  // Rounded corners belong to the part of the video inside the frame, as in the export.
+  const [cutX, cutY] = [Math.max(0, vw - bw) / 2, Math.max(0, vh - bh) / 2];
+  const corner = canvas ? canvas.radius * Math.min(vw - cutX * 2, vh - cutY * 2) : 0;
+  const clipPath = corner > 0 ? `inset(${sideways ? `${cutX}px ${cutY}px` : `${cutY}px ${cutX}px`} round ${corner}px)` : undefined;
   const transform = `translate(-50%, -50%) scale(${recipe.flipH ? -1 : 1}, ${recipe.flipV ? -1 : 1}) rotate(${recipe.rotate}deg)`;
 
   return (
@@ -2205,7 +2219,7 @@ function Viewer({
             playsInline
             onLoadedMetadata={onMetadata}
             onError={onError}
-            style={{ width: sideways ? vh : vw, height: sideways ? vw : vh, transform, visibility: mainHidden ? "hidden" : "visible" }}
+            style={{ width: sideways ? vh : vw, height: sideways ? vw : vh, transform, clipPath, visibility: mainHidden ? "hidden" : "visible" }}
           />
         )}
         <div className="overlay-layer" style={{ left: c.x * bw, top: c.y * bh, width: c.width * bw, height: c.height * bh }}>

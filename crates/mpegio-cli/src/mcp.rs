@@ -323,6 +323,7 @@ fn tools() -> Value {
                     "preset": { "type": "string", "description": "platform/preset from list_presets (images, video): cropped to its shape, scaled down to its size, never up." },
                     "background": { "type": "string", "enum": ["black", "blur"], "description": "With preset (video): instead of cropping, put the whole video on a black background or on a blurred copy of itself. The result is exactly the preset's size." },
                     "scale": { "type": "number", "minimum": 0.25, "maximum": 4, "description": "With background: size of the video on it. 1 (default) = the whole video fits the frame; larger is cut off at the frame's edges." },
+                    "radius": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "With background: rounded corners of the video, showing the background. Radius as a fraction of the shorter side of its visible part: 0 (default) = square, 0.05 = slightly rounded, 0.5 = fully round." },
                     "rotate": { "type": "integer", "enum": [90, 180, 270] },
                     "flip": { "type": "string", "enum": ["h", "v", "hv"] },
                     "trim": { "type": "array", "description": "Parts to keep, in order (video, audio). Seconds; omit end for 'to the end'.", "items": { "type": "object", "properties": { "start": { "type": "number", "minimum": 0 }, "end": { "type": "number", "minimum": 0 } } } },
