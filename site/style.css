@@ -328,7 +328,8 @@ canvas.dots { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 
 /* ---------- Formats marquee ---------- */
 .formats { overflow: hidden; }
 .marquee {
-  display: grid; gap: 14px; margin: 0 calc(-1 * var(--pad));
+  /* The mask cuts at the box: 32px above and below leave room for the hover lift and glow. */
+  display: grid; gap: 14px; margin: -32px calc(-1 * var(--pad)); padding: 32px 0;
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
