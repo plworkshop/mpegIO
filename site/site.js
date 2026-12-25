@@ -1,6 +1,10 @@
 // mpegIO landing page: repository links, latest release, demo video, scroll animations.
 (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Holiday dress: snow over the hero and a Santa hat on the logo, 1 December to 10 January.
+  const today = new Date();
+  const festive = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 10);
+  if (festive) santaHat();
 
   // ---------- Smooth scrolling (Lenis); anchors glide too. Off with reduced motion. ----------
   if (!reduced && window.Lenis) {
@@ -261,6 +265,19 @@
     }
   }
 
+  // The hat drops onto the logo mark (style.css, .santa-hat).
+  function santaHat() {
+    const mark = document.querySelector(".nav .brand-mark");
+    if (!mark) return;
+    mark.insertAdjacentHTML("afterend", `<svg class="santa-hat" viewBox="0 0 48 40" aria-hidden="true">
+      <g class="hat-gap"><path d="M43 30C43 16 36 3 23 3 11 3 5 12 4 24c5-5 9-7 13-6-3 3-4 7-4 12Z"/><rect x="9" y="27" width="38" height="9.5" rx="4.75"/><circle cx="4.5" cy="25" r="4.5"/></g>
+      <path fill="#c3071c" d="M43 30C43 16 36 3 23 3 11 3 5 12 4 24c5-5 9-7 13-6-3 3-4 7-4 12Z"/>
+      <path fill="#8f0014" d="M17 18c-3 3-4 7-4 12h6c0-5 2-9 6-12-2-2-5-2-8 0Z"/>
+      <rect fill="#fff" x="9" y="27" width="38" height="9.5" rx="4.75"/>
+      <circle fill="#fff" cx="4.5" cy="25" r="4.5"/>
+    </svg>`);
+  }
+
   // Rotating verb in the hero headline ("Convert it." → "Edit it." → ...).
   function rotator() {
     const rot = document.querySelector(".js-rot");
@@ -328,6 +345,93 @@
       });
     });
 
+    // ---- Snow ----
+    // Falls from the very top of the page: the bar has its own small canvas, the rest is drawn into
+    // the dot field, so it passes behind the app window. It thins out to nothing before the headline.
+    // Every flake's place follows from the time alone, so nothing drifts or jumps after a pause.
+    const flakes = [];
+    let bar = null, barCtx = null, barH = 0, softFlake = null, crystal = null, snowStart = 0, reach = 0;
+    const brush = { x: 0, y: 0, k: 0 };
+    if (festive) {
+      bar = document.createElement("canvas");
+      bar.className = "nav-snow"; bar.setAttribute("aria-hidden", "true");
+      nav.prepend(bar);
+      barCtx = bar.getContext("2d");
+      softFlake = sprite((c) => {
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, 32);
+        g.addColorStop(0, "#fff"); g.addColorStop(0.45, "rgba(255, 255, 255, 0.9)"); g.addColorStop(1, "rgba(255, 255, 255, 0)");
+        c.fillStyle = g; c.fillRect(-32, -32, 64, 64);
+      });
+      crystal = sprite((c) => {
+        c.strokeStyle = "#fff"; c.lineWidth = 2.8; c.lineCap = "round";
+        c.beginPath();
+        for (let arm = 0; arm < 6; arm++) {
+          c.moveTo(0, 0); c.lineTo(0, -28);
+          c.moveTo(-8, -24); c.lineTo(0, -16); c.lineTo(8, -24);
+          c.rotate(Math.PI / 3);
+        }
+        c.stroke();
+      });
+    }
+    function sprite(paint) {
+      const s = document.createElement("canvas");
+      s.width = s.height = 64;
+      const c = s.getContext("2d");
+      c.translate(32, 32); paint(c);
+      return s;
+    }
+    function layFlakes() {
+      barH = section.offsetTop;
+      reach = barH + section.querySelector(".hero-text").offsetTop - 8;
+      bar.width = Math.round(W * dpr); bar.height = Math.round(barH * dpr);
+      const count = Math.round(Math.min(190, Math.max(76, W / 8)));
+      while (flakes.length < count) {
+        const near = Math.random(), big = flakes.length % 6 === 0;
+        flakes.push({
+          x: Math.random(), y: Math.random(), big, size: big ? 13 + near * 7 : 3 + near * 5,
+          fall: 22 + near * 34, sway: 10 + Math.random() * 22, pace: 0.5 + Math.random() * 0.6,
+          phase: Math.random() * 6.2832, spin: (Math.random() - 0.5) * 0.8, alpha: 0.55 + near * 0.45,
+        });
+      }
+      flakes.length = count;
+    }
+    function drawSnow(t) {
+      if (!snowStart) snowStart = t;
+      const intro = reduced ? 1 : Math.min(1, (t - snowStart) / 1.6);
+      const span = reach + 24, scroll = nav.offsetTop;
+      if (pointer.in) { brush.x = pointer.sx; brush.y = pointer.sy; }
+      brush.k += ((pointer.in ? 1 : 0) - brush.k) * 0.08;
+      barCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      barCtx.clearRect(0, 0, W, barH);
+      for (const f of flakes) {
+        // Counted in laps, not pixels: a resize stretches the snow instead of shuffling it.
+        const way = f.y + (f.fall * t) / 560, lap = Math.floor(way);
+        const y = (way - lap) * span - 12;
+        // Each lap starts somewhere else along the width.
+        let x = ((f.x + lap * 0.618) % 1) * (W + 60) - 30 + Math.sin(t * f.pace + f.phase) * f.sway;
+        const left = Math.min(1, Math.max(0, (reach - y) / (reach * 0.55)));
+        const alpha = intro * f.alpha * left * left * (3 - 2 * left);
+        if (alpha < 0.01) continue;
+        let yHero = y - barH;
+        // The pointer brushes flakes aside, as it does the dots.
+        const dx = x - brush.x, dy = yHero - brush.y, d = Math.hypot(dx, dy);
+        if (d < 150 && d > 0.01) { const k = 1 - d / 150, e = k * k * (3 - 2 * k) * Math.min(1, d / 40) * 24 * brush.k; x += (dx / d) * e; yHero += (dy / d) * e; }
+        const turn = f.big ? f.phase + t * f.spin : 0;
+        stamp(ctx, f, x, yHero, alpha, turn);
+        // Only the small ones in the bar, so its links stay clean.
+        if (!f.big && y - scroll < barH + 12) stamp(barCtx, f, x, yHero + barH - scroll, alpha, turn);
+      }
+      ctx.globalAlpha = 1;
+    }
+    function stamp(c, f, x, y, alpha, turn) {
+      const s = f.size;
+      c.globalAlpha = alpha;
+      if (!f.big) { c.drawImage(softFlake, x - s / 2, y - s / 2, s, s); return; }
+      c.translate(x, y); c.rotate(turn);
+      c.drawImage(crystal, -s / 2, -s / 2, s, s);
+      c.rotate(-turn); c.translate(-x, -y);
+    }
+
     // ---- Dot field ----
     const GAP = 22;
     let W = 0, H = 0, dpr = 1, dots = [];
@@ -344,6 +448,7 @@
       dots = [];
       const ox = (W % GAP) / 2, oy = (H % GAP) / 2;
       for (let y = oy; y <= H; y += GAP) for (let x = ox; x <= W; x += GAP) dots.push(x, y);
+      if (festive) layFlakes();
       if (reduced) draw(0);
     }
 
@@ -377,6 +482,8 @@
         ctx.beginPath(); ctx.arc(x, y, size, 0, 6.2832); ctx.fill();
       }
       for (let i = ripples.length - 1; i >= 0; i--) if (t - ripples[i].t > 1.7) ripples.splice(i, 1);
+
+      if (festive) drawSnow(t);
 
       // flying format chips
       ctx.font = '600 12px "Geist Mono", monospace';
