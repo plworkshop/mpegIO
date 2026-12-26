@@ -319,7 +319,7 @@ ${JSON.stringify(ld, null, 2)}
             <div class="button primary split-pill">
               <a class="split-main js-download" href="${EXE}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
-                <span class="only-win">Download for Windows</span><span class="only-mac">Download for macOS</span>
+                <span class="only-win">Download for Windows</span><span class="only-mac">Download for Mac</span>
               </a>
               <button class="split-toggle" type="button" aria-expanded="false" aria-controls="dl-guide" aria-label="Choose another system">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
