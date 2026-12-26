@@ -95,16 +95,16 @@ Windows 11, x64 (Windows 10 with WebView2 should work too).
 
 ### macOS (Apple Silicon) — beta
 
-The quickest way: paste this into Terminal. It downloads the latest release, checks its SHA-256
-and puts mpegIO in Applications ([read the script](site/install.sh)):
+Download `mpegIO_x.y.z_aarch64.dmg` from the [latest release](https://github.com/plworkshop/mpegIO/releases/latest),
+open it and drag mpegIO to Applications. The app is signed and notarized by Apple: the first time
+you open it, macOS asks to confirm, click **Open**.
+
+Or paste this into Terminal. It downloads the latest release, checks its SHA-256 and puts mpegIO
+in Applications ([read the script](site/install.sh)):
 
 ```sh
 curl -fsSL https://mpegio.com/install.sh | sh
 ```
-
-Or download `mpegIO_x.y.z_aarch64.dmg` from the [latest release](https://github.com/plworkshop/mpegIO/releases/latest)
-and drag mpegIO to Applications. The app isn't notarized by Apple yet, so the first time macOS
-won't open it: go to **System Settings → Privacy & Security** and click **Open Anyway** (once).
 
 macOS 12 or newer, M1 or newer.
 
