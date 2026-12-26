@@ -183,6 +183,19 @@ export interface StudioApi {
   snapshot: () => { fileIds: number[]; studio: unknown; slot: number | null };
 }
 
+/** How to capture a voice-over, best first; the next one is tried if the system ends a recording
+ *  before any sound comes. `voice` is the system's echo and noise processing: on a Mac it takes
+ *  over the sound output as well, and may fail while the edit plays. */
+const CAPTURE = isMac
+  ? [
+      { voice: false, mime: "audio/mp4" },
+      { voice: true, mime: "audio/webm;codecs=opus" },
+    ]
+  : [
+      { voice: true, mime: "audio/webm;codecs=opus" },
+      { voice: false, mime: "audio/webm;codecs=opus" },
+    ];
+
 export function VideoStudio({
   file,
   conversion,
@@ -768,32 +781,48 @@ export function VideoStudio({
   const [recording, setRecording] = useState<{ at: number; started: number } | null>(null);
   const [recordClock, setRecordClock] = useState(0);
   const recorder = useRef<MediaRecorder | null>(null);
+  const stopAsked = useRef(false);
   useEffect(() => {
     if (!recording) return;
     const timer = window.setInterval(() => setRecordClock((performance.now() - recording.started) / 1000), 200);
     return () => window.clearInterval(timer);
   }, [recording]);
-  const startRecording = async () => {
+  const startRecording = async (attempt = 0) => {
+    const { voice, mime } = CAPTURE[attempt];
     setLinkError(null);
+    stopAsked.current = false;
     let stream: MediaStream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: voice, noiseSuppression: voice, autoGainControl: voice } });
     } catch (err) {
+      setRecording(null);
       const denied = err instanceof DOMException && err.name === "NotAllowedError";
       const where = isMac ? "System Settings → Privacy & Security → Microphone" : "Windows Settings → Privacy & security → Microphone";
       setLinkError(denied ? `Allow the microphone for mpegIO in ${where}` : "No working microphone found. Connect one and try again");
       return;
     }
-    const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
-    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    if (stopAsked.current) {
+      // Stopped while the microphone was opening.
+      stream.getTracks().forEach((t) => t.stop());
+      setRecording(null);
+      return;
+    }
+    const microphone = stream.getAudioTracks()[0]?.label;
+    const rec = new MediaRecorder(stream, MediaRecorder.isTypeSupported(mime) ? { mimeType: mime } : undefined);
     const chunks: Blob[] = [];
     const at = out;
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     rec.onstop = async () => {
       stream.getTracks().forEach((t) => t.stop());
-      setRecording(null);
       if (playingRef.current) togglePlay();
       const bytes = new Uint8Array(await new Blob(chunks, { type: rec.mimeType }).arrayBuffer());
+      if (bytes.length < 1000 && !stopAsked.current) {
+        // The system ended the recording before any sound came: try the other way to capture.
+        seekOutput(at);
+        if (attempt + 1 < CAPTURE.length) return void startRecording(attempt + 1);
+        setLinkError(`No sound from ${microphone || "the microphone"}. Choose another input in ${isMac ? "System Settings → Sound" : "Windows Settings → System → Sound"}`);
+      }
+      setRecording(null);
       if (bytes.length < 1000) return;
       try {
         const f = await saveRecording(bytes);
@@ -822,7 +851,10 @@ export function VideoStudio({
     // The edit plays along, so the voice can follow the picture (use headphones).
     if (!playingRef.current) togglePlay();
   };
-  const stopRecording = () => recorder.current?.state === "recording" && recorder.current.stop();
+  const stopRecording = () => {
+    stopAsked.current = true;
+    if (recorder.current?.state === "recording") recorder.current.stop();
+  };
 
   /** A new, empty track; a file is chosen for it afterwards. */
   const addLane = (kind: "video" | "audio") => {
