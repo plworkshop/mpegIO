@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Background of the Mac disk image window: background.png (1x) and background@2x.png (2x).
+     Installing is mpegIO's first drop, so Applications sits in the drop zone's corner brackets.
+     Finder draws the icons and their names (always black) at the places in scripts/dmg-window.py.
+     The window shows the top left 660 x 400; the rest is there for people who enlarge it.
+     Render both sizes after a change (S = 1 and 2):
+       chrome --headless=new --hide-scrollbars --allow-file-access-from-files --window-size=960,640
+              --force-device-scale-factor=S --virtual-time-budget=1500 --screenshot=FILE background.html -->
+<html lang="en">
+<meta charset="utf-8">
+<title>mpegIO disk image background</title>
+<style>
+  @font-face { font-family: Geist; src: url("../../site/fonts/geist.woff2"); font-weight: 100 900; }
+  html, body { margin: 0; width: 960px; height: 640px; overflow: hidden; }
+  body {
+    position: relative;
+    font-family: Geist;
+    background: radial-gradient(circle 420px at 470px 222px, #eeeeec, #dededb) #dededb;
+  }
+  h1 {
+    position: absolute; left: 0; top: 71px; width: 660px; margin: 0;
+    text-align: center; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -0.01em; color: #1a1a18;
+  }
+  svg { position: absolute; left: 0; top: 0; }
+</style>
+<h1>Drop it in Applications</h1>
+<svg width="960" height="640" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="grid" x="-6" y="-4" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="0.8" fill="#1a1a18" fill-opacity="0.2"/></pattern>
+    <radialGradient id="fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(330 220) scale(310 150)"><stop offset="0.3" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <!-- No dots behind the icons, their names and the drop zone. -->
+    <mask id="clear"><rect width="960" height="640" fill="url(#fade)"/><rect x="92" y="146" width="132" height="156" fill="#000"/><rect x="374" y="126" width="192" height="192" fill="#000"/></mask>
+    <linearGradient id="comet" gradientUnits="userSpaceOnUse" x1="222" y1="0" x2="389" y2="0"><stop stop-color="#ff5b02" stop-opacity="0"/><stop offset="0.8" stop-color="#ff5b02"/></linearGradient>
+  </defs>
+  <rect width="960" height="640" fill="url(#grid)" mask="url(#clear)"/>
+  <path d="M222 212L389 211V213Z" fill="url(#comet)"/>
+  <path d="M384 206L390 212L384 218" stroke="#ff5b02" stroke-width="1.75"/>
+  <path d="M382 154V146A12 12 0 0 1 394 134H402M538 134H546A12 12 0 0 1 558 146V154M558 290V298A12 12 0 0 1 546 310H538M402 310H394A12 12 0 0 1 382 298V290" stroke="#ff5b02" stroke-width="1.5"/>
+</svg>
+</html>

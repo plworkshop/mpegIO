@@ -17,7 +17,8 @@ from uuid import uuid4
 REPO = "plworkshop/mpegIO"
 PROFILE = "mpegIO-notary"
 TEAM = "363UD8QBXY"
-ENTITLEMENTS = Path(__file__).resolve().parent / "src-tauri" / "Entitlements.plist"
+ROOT = Path(__file__).resolve().parent
+ENTITLEMENTS = ROOT / "src-tauri" / "Entitlements.plist"
 REQUIREMENT = f'=anchor apple generic and certificate leaf[subject.OU] = "{TEAM}"'
 os.environ["GH_REPO"] = REPO
 os.environ["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin"
@@ -111,8 +112,10 @@ def prepare(artifact, work, identity):
         subprocess.check_call(["codesign", "--verify", "--strict", target])
     subprocess.check_call(["codesign", "--verify", "--deep", "--strict", app])
     (image / "Applications").symlink_to("/Applications")
+    subprocess.check_call([sys.executable, ROOT / "scripts" / "dmg-window.py", image])
     dmg = work / name
-    subprocess.check_call(["hdiutil", "create", "-volname", "mpegIO", "-srcfolder", image, "-format", "UDZO", dmg])
+    # HFS+: on APFS Finder may not find the window's background.
+    subprocess.check_call(["hdiutil", "create", "-volname", "mpegIO", "-srcfolder", image, "-fs", "HFS+", "-format", "UDZO", dmg])
     subprocess.check_call(["codesign", "--timestamp", "--sign", identity, dmg])
     subprocess.check_call(["codesign", "--verify", "--strict", dmg])
     return dmg
@@ -143,6 +146,8 @@ def notarize(artifact, folder, identity):
         subprocess.check_call(["spctl", "--assess", "--type", "execute", "-vv", app])
         if "com.apple.security.device.audio-input" not in output("codesign", "-d", "--entitlements", "-", "--xml", app):
             sys.exit("В подписи нет разрешения на микрофон. Публикация остановлена.")
+        if not all((app.parent / name).is_file() for name in (".DS_Store", ".background.tiff")):
+            sys.exit("В образе нет оформления окна установки. Публикация остановлена.")
     checksum = dmg.with_suffix(".dmg.sha256")
     checksum.write_text(f"{digest(dmg)[7:]}  {dmg.name}\n")
     print("Готово:", dmg)
@@ -208,7 +213,7 @@ def main():
     output("xcrun", "notarytool", "history", "-p", PROFILE, "-f", "json")
     run, artifact = latest_build()
     print("Сборка main:", run["head_sha"], flush=True)
-    folder = Path(__file__).resolve().parent / "target" / "mac-release" / str(artifact["id"])
+    folder = ROOT / "target" / "mac-release" / str(artifact["id"])
     folder.mkdir(parents=True, exist_ok=True)
     files = notarize(artifact, folder, identity[1])
     if "--check" not in sys.argv:

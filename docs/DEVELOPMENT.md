@@ -63,6 +63,13 @@ It signs the bundled binaries, app and disk image, submits the DMG to Apple, sta
 checks Gatekeeper and computes SHA-256. Rerun to resume a submitted build. Files are saved in
 `target/mac-release/<artifact-id>/`.
 
+The install window (icon places, background) comes from `scripts/dmg-window.py` and
+`src-tauri/dmg/`. The test DMG from GitHub Actions doesn't have it. To see it without Apple:
+
+```sh
+D=$(mktemp -d) && cp -R /Applications/mpegIO.app "$D" && ln -s /Applications "$D" && python3 scripts/dmg-window.py "$D" && hdiutil create -volname mpegIO -srcfolder "$D" -fs HFS+ "$D.dmg" && open "$D.dmg"
+```
+
 Type the displayed tag to update the DMG and checksum on the existing GitHub release for
 that version. Press Enter to cancel. Use `./release-mac.command --check` to sign and submit
 to Apple without any release upload or publication prompt.
