@@ -217,8 +217,7 @@ canvas.dots { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 
 .js .h-line + .h-line { animation-delay: 0.12s; }
 @keyframes rise { to { opacity: 1; transform: none; filter: none; } }
 .tagline { margin-top: 18px; color: #fff; font: 600 13px/1 "Geist Mono", monospace; letter-spacing: 0.22em; text-transform: uppercase; text-shadow: 0 2px 16px rgba(70, 10, 0, 0.5); }
-.hero-cta { display: flex; gap: 12px; margin-top: 28px; pointer-events: auto; flex-wrap: wrap; justify-content: center; }
-.hero-meta { margin-top: 14px; font: 12px/1 "Geist Mono", monospace; color: rgba(255, 255, 255, 0.75); }
+.hero-cta { display: flex; gap: 12px; margin: 28px 0 32px; pointer-events: auto; flex-wrap: wrap; justify-content: center; }
 
 .scenes { position: absolute; left: 28px; right: 28px; bottom: 28px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
 .scenes > * { pointer-events: auto; }
@@ -383,9 +382,11 @@ canvas.dots { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 
 
 /* ---------- Final CTA ---------- */
 .final-panel {
-  position: relative; isolation: isolate; overflow: hidden; text-align: center;
+  position: relative; isolation: isolate; text-align: center;
   padding: 100px 32px 56px; border-radius: 28px; background: #160a08; border: 1px solid var(--line);
 }
+/* Clips the moving colours; the panel itself doesn't, so the list of systems can hang out of it. */
+.panel-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: 27px; }
 .final-panel img { margin: 0 auto 28px; border-radius: 24px; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.6); }
 .final-panel h2 { color: #fff; }
 .final-panel > p { margin-top: 16px; color: rgba(255, 255, 255, 0.78); font-size: 19px; }
@@ -645,35 +646,43 @@ footer { display: flex; justify-content: space-between; gap: 48px; flex-wrap: wr
 
 /* ---------- Per-OS download (data-os="mac" is set in <head> before first paint) ---------- */
 [data-os="mac"] .only-win, html:not([data-os="mac"]) .only-mac { display: none !important; }
-.hero-meta a, .other-os a { color: inherit; pointer-events: auto; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.4); text-underline-offset: 3px; transition: text-decoration-color 220ms var(--hover), color 220ms var(--hover); }
-.hero-meta a:hover, .other-os a:hover { color: #fff; text-decoration-color: currentColor; }
-.hero-meta { line-height: 1.6; max-width: 640px; }
 
-/* One-command Mac install: a code pill with a copy button. The hero column never grows
-   to the command's width (it scrolls inside the pill instead). */
 .hero-text { grid-template-columns: minmax(0, 1fr); }
-.install {
-  display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 54px; padding: 0 6px 0 20px;
-  border-radius: 999px; pointer-events: auto;
-  background: rgba(20, 7, 3, 0.22); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff;
+
+/* Split download button: the wide part saves the file for this system, the arrow lists them all.
+   One pill (any .button look) that lifts as a whole; the list floats, so nothing moves. */
+.split { position: relative; display: inline-flex; }
+.split.open { z-index: 20; }
+.split-pill { z-index: 1; flex: 1; padding: 0 !important; gap: 0; overflow: hidden; } /* above the list, so its shadow stays off the button */
+.split.open .button.primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); } /* no orange glow over the white list */
+.split-main { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 100%; padding: 0 18px 0 24px; color: inherit; text-decoration: none; }
+.split-toggle {
+  position: relative; flex: none; display: grid; place-items: center; width: 52px; height: 100%; padding: 0 4px 0 0;
+  border: 0; background: none; color: inherit; cursor: pointer;
 }
-.install-cmd { flex: 1 1 auto; min-width: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; font-size: 13px; }
-.install-cmd::-webkit-scrollbar { display: none; }
-.install-cmd::before { content: "$ "; opacity: 0.6; }
-.install-copy {
-  flex: none; min-width: 72px; height: 42px; padding: 0 14px; border-radius: 999px; cursor: pointer;
-  font: 600 13px/1 "Geist", system-ui, sans-serif; color: #140703; background: #fff; border: 0;
-  transition: transform 260ms var(--hover), background-color 260ms var(--hover), color 260ms var(--hover);
+.split-toggle::before { content: ""; position: absolute; left: 0; top: 28%; bottom: 28%; width: 1px; background: currentColor; opacity: 0.24; }
+.split-main, .split-toggle { transition: background-color 200ms var(--hover); }
+.split-main:hover, .split-toggle:hover, .split.open .split-toggle { background-color: rgba(255, 255, 255, 0.1); }
+.on-light .split-main:hover, .on-light .split-toggle:hover, .on-light.open .split-toggle { background-color: rgba(0, 0, 0, 0.06); }
+.split .split-main:focus-visible, .split .split-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; border-radius: inherit; }
+.split-pill:hover .split-main:not(:hover) svg, .split-pill .split-toggle svg { transform: none; }
+.split.open .split-toggle svg { transform: rotate(180deg); }
+.split-menu {
+  position: absolute; left: 0; right: 0; top: calc(100% + 8px); min-width: 264px; margin: 0; padding: 6px; list-style: none; text-align: left;
+  border-radius: 18px; background: #fff; color: #0b0b0c; box-shadow: 0 24px 60px -16px rgba(30, 4, 0, 0.6);
+  visibility: hidden; opacity: 0; transform: translateY(-6px);
+  transition: opacity 150ms cubic-bezier(0, 0, 0.58, 1), transform 150ms cubic-bezier(0, 0, 0.58, 1), visibility 0s 150ms;
 }
-.install-copy:hover { transform: translateY(-1px); }
-.install-copy:active { transform: scale(0.96); transition-duration: 90ms; }
-.install-copy.copied { background: #140703; color: #fff; }
-.install-copy:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.final-panel .install { margin-top: 16px; background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.16); }
-.final-panel .install-copy.copied { background: var(--accent); }
-.other-os { margin-top: 16px; font-size: 14px; color: rgba(255, 255, 255, 0.7); }
+.split.up .split-menu { top: auto; bottom: calc(100% + 8px); transform: translateY(6px); }
+.split.open .split-menu { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.split-menu a { display: grid; gap: 4px; padding: 12px 14px 13px; border-radius: 12px; color: inherit; text-decoration: none; transition: background-color 160ms var(--hover); }
+.split-menu a:hover, .split-menu a:focus-visible { background: #f0f1f3; }
+.split-menu a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.split-menu b { font: 450 18px/1.3 "Geist", sans-serif; letter-spacing: -0.015em; }
+.split-menu span { font: 400 14px/1.35 "Geist", sans-serif; color: #6e6e76; }
+html:not(.js) .split-toggle { display: none; }
 @media (max-width: 560px) {
   .hero-cta { width: 100%; }
-  .install { width: 100%; min-width: 0; height: 50px; padding-left: 16px; }
-  .install-cmd { font-size: 12px; }
+  .cta .split { display: flex; width: 100%; }
+  .hero-cta .split-main { padding: 0 14px 0 20px; }
 }

@@ -31,18 +31,18 @@
     if (base) a.href = base + (a.dataset.path || "");
     else a.removeAttribute("href");
   }
-  // "Download" goes straight to this OS's file of the latest release when the API answers
-  // (the .exe on Windows, the Apple Silicon .dmg on a Mac); otherwise to the releases page.
-  if (repo) {
+  // "Download" saves this computer's file at once: the page carries direct links to the .exe and
+  // the .dmg, and the GitHub API only moves them on when a newer release is out.
+  {
     const mac = document.documentElement.dataset.os === "mac";
-    fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } })
+    const set = (sel, url) => { if (url) for (const a of document.querySelectorAll(sel)) a.href = url; };
+    if (mac) set(".js-download", document.querySelector(".js-dl-mac")?.href);
+    if (repo) fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } })
       .then((r) => (r.ok ? r.json() : null))
       .then((release) => {
         if (!release) return;
-        const asset = (re) => (release.assets || []).find((a) => re.test(a.name));
-        const exe = asset(/x64-setup\.exe$/i);
-        const dmg = asset(/_aarch64\.dmg$/i);
-        const set = (sel, file) => { if (file) for (const a of document.querySelectorAll(sel)) a.href = file.browser_download_url; };
+        const url = (re) => (release.assets || []).find((a) => re.test(a.name))?.browser_download_url;
+        const exe = url(/x64-setup\.exe$/i), dmg = url(/_aarch64\.dmg$/i);
         set(".js-download", mac ? dmg : exe);
         set(".js-dl-win", exe);
         set(".js-dl-mac", dmg);
@@ -169,30 +169,42 @@
   hero();
   rotator();
   disclosures();
-  copyButtons();
+  splitButtons();
 
-  // Copy buttons (the Mac install command): "Copied" for a moment, then back.
-  function copyButtons() {
-    for (const button of document.querySelectorAll(".js-copy")) {
-      const label = button.querySelector(".copy-label");
-      let timer = 0;
-      const show = (text, ok) => {
-        button.classList.toggle("copied", ok);
-        label.textContent = text;
-        clearTimeout(timer);
-        timer = setTimeout(() => { button.classList.remove("copied"); label.textContent = "Copy"; }, ok ? 1800 : 3200);
+  // Split download button: the arrow opens the list of systems. It opens downward, or upward when
+  // the section would cut it off. Esc, a click elsewhere or leaving with Tab closes it.
+  function splitButtons() {
+    for (const split of document.querySelectorAll(".js-split")) {
+      const toggle = split.querySelector(".split-toggle");
+      const menu = split.querySelector(".split-menu");
+      const items = [...menu.querySelectorAll("a")];
+      const isOpen = () => split.classList.contains("open");
+      const set = (open) => {
+        if (open === isOpen()) return;
+        if (open) {
+          const box = split.closest(".hero-x");
+          const floor = Math.min(innerHeight, box ? box.getBoundingClientRect().bottom : Infinity);
+          // Take the side first, unanimated, so the list slides out of the button either way.
+          menu.style.transition = "none";
+          split.classList.toggle("up", split.getBoundingClientRect().bottom + menu.offsetHeight + 16 > floor);
+          getComputedStyle(menu).transform;
+          menu.style.transition = "";
+        }
+        split.classList.toggle("open", open);
+        toggle.setAttribute("aria-expanded", String(open));
       };
-      button.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(button.dataset.copy); show("Copied", true); return; } catch {}
-        // Clipboard refused (no permission): select the command so ⌘C copies it.
-        const code = button.parentElement.querySelector("code");
-        const range = document.createRange();
-        range.selectNodeContents(code);
-        getSelection().removeAllRanges();
-        getSelection().addRange(range);
-        let copied = false;
-        try { copied = document.execCommand("copy"); } catch {}
-        show(copied ? "Copied" : "Press ⌘C", copied);
+      toggle.addEventListener("click", () => set(!isOpen()));
+      menu.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+      document.addEventListener("pointerdown", (e) => { if (!split.contains(e.target)) set(false); });
+      split.addEventListener("focusout", (e) => { if (e.relatedTarget && !split.contains(e.relatedTarget)) set(false); });
+      split.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && isOpen()) { set(false); toggle.focus(); return; }
+        const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+        if (!step || !(isOpen() || e.target === toggle)) return;
+        e.preventDefault();
+        set(true);
+        const at = items.indexOf(document.activeElement);
+        items[at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length].focus();
       });
     }
   }
@@ -524,7 +536,7 @@
     });
     section.addEventListener("pointerleave", () => { pointer.x = pointer.y = -9999; pointer.in = false; });
     section.addEventListener("click", (e) => {
-      if (reduced || e.target.closest("a, button")) return;
+      if (reduced || e.target.closest("a, button, .split")) return;
       section.classList.add("touched");
       const p = local(e), now = performance.now() / 1000;
       ripples.push({ x: p.x, y: p.y, t: now });

@@ -9,6 +9,9 @@ const ORIGIN = "https://mpegio.com";
 const DOWNLOAD = "https://github.com/plworkshop/mpegIO/releases/latest";
 const REPO = "https://github.com/plworkshop/mpegIO";
 const VERSION = "0.1.0";
+const FILES = `${REPO}/releases/download/v${VERSION}/mpegIO_${VERSION}`;
+const EXE = `${FILES}_x64-setup.exe`;
+const DMG = `${FILES}_aarch64.dmg`;
 
 const guides = [
   {
@@ -296,7 +299,7 @@ ${JSON.stringify(ld, null, 2)}
           ${ghMark}
           <span>GitHub</span>
         </a>
-        <a class="button small primary js-download js-repo" data-path="/releases/latest" href="${DOWNLOAD}">Download</a>
+        <a class="button small primary js-download" href="${EXE}">Download</a>
       </div>
     </div>
   </header>
@@ -312,13 +315,24 @@ ${JSON.stringify(ld, null, 2)}
         <h1>${esc(g.h1)}</h1>
         <p class="lead">${esc(g.lead)}</p>
         <div class="cta">
-          <a class="button primary js-download js-repo" data-path="/releases/latest" href="${DOWNLOAD}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
-            <span class="only-win">Download for Windows</span><span class="only-mac">Download for Mac</span>
-          </a>
+          <div class="split js-split">
+            <div class="button primary split-pill">
+              <a class="split-main js-download" href="${EXE}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
+                <span class="only-win">Download for Windows</span><span class="only-mac">Download for Mac</span>
+              </a>
+              <button class="split-toggle" type="button" aria-expanded="false" aria-controls="dl-guide" aria-label="Choose another system">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+              </button>
+            </div>
+            <ul class="split-menu" id="dl-guide">
+              <li><a class="js-dl-mac" href="${DMG}"><b>macOS (Apple silicon)</b><span>Requires macOS 12 or later</span></a></li>
+              <li><a class="js-dl-win" href="${EXE}"><b>Windows (64-bit)</b><span>Requires Windows 11</span></a></li>
+            </ul>
+          </div>
           <a class="button ghost" href="/#features">See all features</a>
         </div>
-        <p class="meta"><span class="js-version">v${VERSION}</span> · Windows 11 · macOS (Apple Silicon, beta) · open source · built on FFmpeg</p>
+        <p class="meta"><span class="js-version">v${VERSION}</span> · Windows 11 · macOS 12+ (Apple silicon) · open source · built on FFmpeg</p>
         ${g.terminalFirst ? `<div class="guide-shot">${terminal(g)}</div>` : shot}
       </header>
 
