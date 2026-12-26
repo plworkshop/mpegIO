@@ -45,6 +45,7 @@ import {
   type OpenedProject,
   type RecentProject,
   type SessionEditor,
+  shortcut,
 } from "./lib/platform";
 import { ConfirmDialog, type Confirm } from "./components/ConfirmDialog";
 import type { EngineStatus, FileEntry, InspectReport, MediaKind } from "./lib/types";
@@ -122,7 +123,7 @@ function TitleBar({
                     {t.dirty && <span className="crumb-dirty" title="Unsaved changes" aria-label="unsaved changes" />}
                   </button>
                   {t.onClose && (
-                    <button className="crumb-close" aria-label={`Close ${t.label}`} title="Close this editor (Ctrl+W)" onClick={t.onClose}>
+                    <button className="crumb-close" aria-label={`Close ${t.label}`} title={shortcut("Close this editor (Ctrl+W)")} onClick={t.onClose}>
                       <X size={12} strokeWidth={2.4} />
                     </button>
                   )}
@@ -211,7 +212,7 @@ function HomeShelf({
         </motion.div>
       )}
       <div className="recent-row">
-        <button className="open-project inline" onClick={onOpenProject} title="Open a saved project (Ctrl+O)">
+        <button className="open-project inline" onClick={onOpenProject} title={shortcut("Open a saved project (Ctrl+O)")}>
           Open a project…
         </button>
         {recent.slice(0, 5).map((r) => {
@@ -641,7 +642,7 @@ export default function App() {
       )}
       {view === "studio" && studioKind === "video" && editors.length === 1 && (
         <Tip key="studio" id="studio">
-          <kbd>Space</kbd> plays, <kbd>S</kbd> splits, drag edges to trim, <kbd>Ctrl S</kbd> saves the project.
+          <kbd>Space</kbd> plays, <kbd>S</kbd> splits, drag edges to trim, <kbd>{shortcut("Ctrl S")}</kbd> saves the project.
         </Tip>
       )}
       {view === "studio" && studioKind === "video" && editors.length > 1 && (

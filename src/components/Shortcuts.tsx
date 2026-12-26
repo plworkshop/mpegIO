@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Lightbulb, X } from "lucide-react";
 
 import { spring } from "../lib/motion";
+import { shortcut } from "../lib/platform";
 import "./Shortcuts.css";
 
 const GROUPS: { title: string; keys: [string, string][] }[] = [
@@ -102,7 +103,7 @@ export function ShortcutsSheet({ open, onClose }: { open: boolean; onClose: () =
                     {g.keys.map(([k, what]) => (
                       <div key={k + what} className="shortcut">
                         <dt>
-                          {k.split(" / ").map((combo, i) => (
+                          {shortcut(k).split(" / ").map((combo, i) => (
                             <span key={combo}>
                               {i > 0 && <span className="or">/</span>}
                               {combo.split(" ").map((part, j) => (

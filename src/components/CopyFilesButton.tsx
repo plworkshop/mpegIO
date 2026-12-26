@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { copyOutputs } from "../lib/platform";
+import { copyOutputs, shortcut } from "../lib/platform";
 
 export function CopyFilesButton({ jobIds, compact = false }: { jobIds: number[]; compact?: boolean }) {
   const [state, setState] = useState<"idle" | "copied" | "error">("idle");
@@ -33,7 +33,7 @@ export function CopyFilesButton({ jobIds, compact = false }: { jobIds: number[];
       data-state={state}
       disabled={!jobIds.length}
       onClick={() => void copy()}
-      title={state === "error" ? error : `Copy ${many ? "the files" : "the file"} — then paste (Ctrl+V) into a chat, an email or a folder`}
+      title={state === "error" ? error : shortcut(`Copy ${many ? "the files" : "the file"} — then paste (Ctrl+V) into a chat, an email or a folder`)}
       aria-label={compact ? label : undefined}
     >
       <AnimatePresence initial={false} mode="wait">

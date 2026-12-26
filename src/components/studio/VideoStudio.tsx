@@ -54,6 +54,7 @@ import {
   grabFrame,
   renderForEditor,
   saveProject,
+  shortcut,
   type OpenedProject,
   audioPeaks,
   isMac,
@@ -1189,7 +1190,7 @@ export function VideoStudio({
           <button
             className="icon-tool save-tool"
             aria-label="Save project"
-            title={projectName ? "Save project (Ctrl+S) · Save as: Ctrl+Shift+S" : "Save as a project (Ctrl+S)"}
+            title={shortcut(projectName ? "Save project (Ctrl+S) · Save as: Ctrl+Shift+S" : "Save as a project (Ctrl+S)")}
             data-dirty={dirty || !projectName || undefined}
             onClick={() => void save()}
           >
@@ -1348,10 +1349,10 @@ export function VideoStudio({
               <span> / {clock(total, true)}</span>
             </span>
             <span className="transport-spacer" />
-            <button className="chip small tool-chip" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!history.canUndo} onClick={history.undo}>
+            <button className="chip small tool-chip" aria-label="Undo" title={shortcut("Undo (Ctrl+Z)")} disabled={!history.canUndo} onClick={history.undo}>
               <Undo2 size={14} />
             </button>
-            <button className="chip small tool-chip" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!history.canRedo} onClick={history.redo}>
+            <button className="chip small tool-chip" aria-label="Redo" title={shortcut("Redo (Ctrl+Shift+Z)")} disabled={!history.canRedo} onClick={history.redo}>
               <Redo2 size={14} />
             </button>
             {!audioMain && (

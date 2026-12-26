@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { easeOut, spring } from "../lib/motion";
+import { shortcut } from "../lib/platform";
 import { SpecularEdge } from "./SpecularEdge";
 import "./DropZone.css";
 
@@ -306,7 +307,7 @@ export function DropZone({
         ))}
       </motion.div>
       {shelf ?? (onOpenProject && (
-        <button className="open-project" onClick={onOpenProject} title="Open a saved project (Ctrl+O)">
+        <button className="open-project" onClick={onOpenProject} title={shortcut("Open a saved project (Ctrl+O)")}>
           Open a project…
         </button>
       ))}

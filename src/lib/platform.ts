@@ -25,6 +25,17 @@ export const isTauri = "__TAURI_INTERNALS__" in window;
 /** macOS: native traffic-light window buttons, ⌘ shortcuts. */
 export const isMac = /Mac/.test(navigator.userAgent);
 
+/** Hints are written the Windows way ("Ctrl+Shift+S", "Ctrl Wheel"); a Mac shows its own keys (⇧⌘S, ⌘ Wheel). */
+export function shortcut(hint: string): string {
+  if (!isMac) return hint;
+  return hint
+    .replace(/Ctrl\+Shift\+/g, "⇧⌘")
+    .replace(/Ctrl Shift/g, "⇧ ⌘")
+    .replace(/Ctrl\+/g, "⌘")
+    .replace(/Ctrl/g, "⌘")
+    .replace(/Shift/g, "⇧");
+}
+
 type Unlisten = () => void;
 
 function combine(pending: Promise<Unlisten>[]): Unlisten {

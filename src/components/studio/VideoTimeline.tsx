@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Film, Maximize2, Minus, Music2, Plus, Type, VolumeX, X } from "lucide-react";
 
-import type { Filmstrip } from "../../lib/platform";
+import { shortcut, type Filmstrip } from "../../lib/platform";
 import { MIN_PART, clipEnd, clipLength, clock, layout, speedOf, type Segment, type TrackClip } from "../../lib/video";
 
 /** A track row: video tracks are V2, V3 …, audio tracks A1, A2 … (they may be empty). */
@@ -590,7 +590,7 @@ export function VideoTimeline({
             value={Math.log(zoom) / Math.log(MAX_ZOOM)}
             onChange={(e) => zoomTo(Math.exp(Number(e.target.value) * Math.log(MAX_ZOOM)), time, (time - off) * pxs)}
           />
-          <button className="zoom-button" aria-label="Zoom in" title="Zoom in (=) · Ctrl + wheel" disabled={zoom >= MAX_ZOOM} onClick={() => zoomTo(zoom * 1.5, time, (time - off) * pxs)}>
+          <button className="zoom-button" aria-label="Zoom in" title={shortcut("Zoom in (=) · Ctrl + wheel")} disabled={zoom >= MAX_ZOOM} onClick={() => zoomTo(zoom * 1.5, time, (time - off) * pxs)}>
             <Plus size={13} />
           </button>
           <button

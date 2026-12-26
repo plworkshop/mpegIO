@@ -7,7 +7,7 @@ import { Maximize, Minus, Plus } from "lucide-react";
 
 import { rotatedSize, type CropRect, type EditRecipe } from "../../lib/edit";
 import { EditRenderer } from "../../lib/editShader";
-import type { ImagePreview } from "../../lib/platform";
+import { shortcut, type ImagePreview } from "../../lib/platform";
 
 const PAD = 40;
 /** Zoom is relative to "fit": 1 = whole photo visible. */
@@ -230,16 +230,16 @@ export function StudioCanvas({
 
       {ready && !glError && (
         <div className="zoom-controls" onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
-          <button className="zoom-button" aria-label="Zoom out" title="Zoom out (Ctrl −)" disabled={zoom <= 1} onClick={() => zoomAt(zoomRef.current / 1.5)}>
+          <button className="zoom-button" aria-label="Zoom out" title={shortcut("Zoom out (Ctrl −)")} disabled={zoom <= 1} onClick={() => zoomAt(zoomRef.current / 1.5)}>
             <Minus size={14} />
           </button>
-          <button className="zoom-value" title="Toggle fit / 100% (Ctrl 0 / Ctrl 1)" onClick={() => toggleActual()}>
+          <button className="zoom-value" title={shortcut("Toggle fit / 100% (Ctrl 0 / Ctrl 1)")} onClick={() => toggleActual()}>
             {percent}%
           </button>
-          <button className="zoom-button" aria-label="Zoom in" title="Zoom in (Ctrl +)" disabled={zoom >= MAX_ZOOM} onClick={() => zoomAt(zoomRef.current * 1.5)}>
+          <button className="zoom-button" aria-label="Zoom in" title={shortcut("Zoom in (Ctrl +)")} disabled={zoom >= MAX_ZOOM} onClick={() => zoomAt(zoomRef.current * 1.5)}>
             <Plus size={14} />
           </button>
-          <button className="zoom-button" aria-label="Fit to screen" title="Fit (Ctrl 0)" disabled={zoom === 1} onClick={() => apply(1, { x: 0, y: 0 })}>
+          <button className="zoom-button" aria-label="Fit to screen" title={shortcut("Fit (Ctrl 0)")} disabled={zoom === 1} onClick={() => apply(1, { x: 0, y: 0 })}>
             <Maximize size={13} />
           </button>
         </div>

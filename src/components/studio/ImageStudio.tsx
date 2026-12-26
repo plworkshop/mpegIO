@@ -32,7 +32,7 @@ import {
   type Framing,
 } from "../../lib/edit";
 import { spring } from "../../lib/motion";
-import { imagePreview, revealOutput, saveProject, type ImagePreview, type OpenedProject } from "../../lib/platform";
+import { imagePreview, revealOutput, saveProject, shortcut, type ImagePreview, type OpenedProject } from "../../lib/platform";
 import type { StudioApi } from "./VideoStudio";
 import { summarize, type useConversion } from "../../lib/useConversion";
 import { useHistory } from "../../lib/useHistory";
@@ -408,16 +408,16 @@ export function ImageStudio({
           <button
             className="icon-tool save-tool"
             aria-label="Save project"
-            title={projectName ? "Save project (Ctrl+S) · Save as: Ctrl+Shift+S" : "Save as a project (Ctrl+S)"}
+            title={shortcut(projectName ? "Save project (Ctrl+S) · Save as: Ctrl+Shift+S" : "Save as a project (Ctrl+S)")}
             data-dirty={dirty || !projectName || undefined}
             onClick={() => void save()}
           >
             <Save size={16} />
           </button>
-          <button className="icon-tool" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!history.canUndo} onClick={history.undo}>
+          <button className="icon-tool" aria-label="Undo" title={shortcut("Undo (Ctrl+Z)")} disabled={!history.canUndo} onClick={history.undo}>
             <Undo2 size={16} />
           </button>
-          <button className="icon-tool" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!history.canRedo} onClick={history.redo}>
+          <button className="icon-tool" aria-label="Redo" title={shortcut("Redo (Ctrl+Shift+Z)")} disabled={!history.canRedo} onClick={history.redo}>
             <Redo2 size={16} />
           </button>
           <button
