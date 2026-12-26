@@ -45,10 +45,26 @@ the Windows store (`MPEGIO_SIGN=cert`); see the script header for the variables.
 
 ## macOS (Apple Silicon)
 
-The macOS build is made on GitHub Actions (`.github/workflows/macos.yml`, free for this public
-repository): every push that touches the app leaves `mpegIO_<version>_aarch64.dmg` as an artifact
-of the run, and a `v*` tag attaches it to the release. It is ad-hoc signed, not notarized: on first
-launch macOS asks to confirm it in *System Settings → Privacy & Security → Open Anyway*.
+GitHub Actions (`.github/workflows/macos.yml`) builds an ad-hoc signed DMG for testing.
+It has read-only access and never publishes release files.
+
+On the release Mac, sign in with `gh auth login`, install the project's Developer ID Application
+certificate with its private key, and save a local notarytool profile once. Enter the app-specific
+password at the prompt. Keep the private key and password off GitHub.
+
+```sh
+xcrun notarytool store-credentials mpegIO-notary --team-id 363UD8QBXY --apple-id "YOUR_APPLE_ID"
+```
+
+Run `./release-mac.command` or double-click it in Finder. It uses the latest macOS build from
+`main`, including any changes since the version tag. Check the printed commit before publishing.
+It signs the bundled binaries, app and disk image, submits the DMG to Apple, staples the ticket,
+checks Gatekeeper and computes SHA-256. Rerun to resume a submitted build. Files are saved in
+`target/mac-release/<artifact-id>/`.
+
+Type the displayed tag to update the DMG and checksum on the existing GitHub release for
+that version. Press Enter to cancel. Use `./release-mac.command --check` to sign and submit
+to Apple without any release upload or publication prompt.
 
 To build on a Mac yourself (Xcode command line tools, Rust, Node 22+):
 
