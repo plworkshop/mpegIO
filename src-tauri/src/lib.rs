@@ -856,7 +856,21 @@ async fn add_text_image(app: AppHandle, request: tauri::ipc::Request<'_>) -> Res
     .await?
 }
 
-/// A voice recording from the editor (WebM or Ogg bytes as the request body): made into a
+/// The file type of a recording, from its first bytes. Only what MediaRecorder makes: WebM
+/// (EBML), Ogg, or MP4 (the web view of macOS before 15.4 can't make WebM).
+fn recording_ext(bytes: &[u8]) -> Option<&'static str> {
+    if bytes.starts_with(&[0x1A, 0x45, 0xDF, 0xA3]) {
+        Some("webm")
+    } else if bytes.starts_with(b"OggS") {
+        Some("ogg")
+    } else if bytes.get(4..8) == Some(b"ftyp") {
+        Some("mp4")
+    } else {
+        None
+    }
+}
+
+/// A voice recording from the editor (WebM, Ogg or MP4 bytes as the request body): made into a
 /// WAV in the app's recordings folder (kept, so projects can use it) and loaded as a file.
 #[tauri::command]
 async fn save_recording(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<UiFile, String> {
@@ -866,14 +880,7 @@ async fn save_recording(app: AppHandle, request: tauri::ipc::Request<'_>) -> Res
     if bytes.len() > 512 << 20 {
         return Err("This recording is too long".into());
     }
-    // Only what MediaRecorder makes: WebM (EBML) or Ogg.
-    let ext = if bytes.starts_with(&[0x1A, 0x45, 0xDF, 0xA3]) {
-        "webm"
-    } else if bytes.starts_with(b"OggS") {
-        "ogg"
-    } else {
-        return Err("Not a recording".into());
-    };
+    let ext = recording_ext(bytes).ok_or("Not a recording")?;
     let bytes = bytes.clone();
     blocking(move || {
         let state = app.state::<AppState>();
@@ -1613,6 +1620,15 @@ mod tests {
         assert!(!loaded.metadata.keep && !loaded.hardware_acceleration);
         assert_eq!(loaded.theme, Theme::Light);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn recordings_are_known_by_their_first_bytes() {
+        assert_eq!(recording_ext(&[0x1A, 0x45, 0xDF, 0xA3, 0x9F]), Some("webm"));
+        assert_eq!(recording_ext(b"OggS\0\x02"), Some("ogg"));
+        assert_eq!(recording_ext(b"\0\0\0\x1cftypiso5\0\0\0\x01"), Some("mp4"), "Mac web view");
+        assert_eq!(recording_ext(b"RIFF\x24\0\0\0WAVE"), None);
+        assert_eq!(recording_ext(b"\0\0"), None);
     }
 
     #[test]

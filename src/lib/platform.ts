@@ -451,7 +451,7 @@ export function openLink(which: "site" | "donate"): Promise<void> {
 
 // ---------- voice recording ----------
 
-/** A recording from the microphone (WebM / Ogg bytes): saved as WAV by the app, loaded. */
+/** A recording from the microphone (WebM / Ogg / MP4 bytes): saved as WAV by the app, loaded. */
 export function saveRecording(bytes: Uint8Array): Promise<FileEntry> {
   if (!isTauri) {
     const file = new File([bytes as BlobPart], "Voice.webm", { type: "audio/webm" });

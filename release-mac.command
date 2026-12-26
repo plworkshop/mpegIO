@@ -17,6 +17,7 @@ from uuid import uuid4
 REPO = "plworkshop/mpegIO"
 PROFILE = "mpegIO-notary"
 TEAM = "363UD8QBXY"
+ENTITLEMENTS = Path(__file__).resolve().parent / "src-tauri" / "Entitlements.plist"
 REQUIREMENT = f'=anchor apple generic and certificate leaf[subject.OU] = "{TEAM}"'
 os.environ["GH_REPO"] = REPO
 os.environ["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin"
@@ -104,7 +105,9 @@ def prepare(artifact, work, identity):
     print("Подписываю FFmpeg, FFprobe, CLI и mpegIO.app…", flush=True)
     for item in ("MacOS/ffmpeg", "MacOS/ffprobe", "Resources/bin/mpegio", None):
         target = contents / item if item else app
-        subprocess.check_call(["codesign", "--force", "--timestamp", "--options", "runtime", "--sign", identity, target])
+        # Signing again drops the app's entitlements: without them macOS refuses the microphone.
+        extra = [] if item else ["--entitlements", ENTITLEMENTS]
+        subprocess.check_call(["codesign", "--force", "--timestamp", "--options", "runtime", *extra, "--sign", identity, target])
         subprocess.check_call(["codesign", "--verify", "--strict", target])
     subprocess.check_call(["codesign", "--verify", "--deep", "--strict", app])
     (image / "Applications").symlink_to("/Applications")
@@ -138,6 +141,8 @@ def notarize(artifact, folder, identity):
     with mounted_app(dmg) as app:
         subprocess.check_call(["codesign", "--verify", "--deep", "--strict", "-R", REQUIREMENT, app])
         subprocess.check_call(["spctl", "--assess", "--type", "execute", "-vv", app])
+        if "com.apple.security.device.audio-input" not in output("codesign", "-d", "--entitlements", "-", "--xml", app):
+            sys.exit("В подписи нет разрешения на микрофон. Публикация остановлена.")
     checksum = dmg.with_suffix(".dmg.sha256")
     checksum.write_text(f"{digest(dmg)[7:]}  {dmg.name}\n")
     print("Готово:", dmg)

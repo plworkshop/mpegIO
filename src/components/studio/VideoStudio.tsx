@@ -56,6 +56,7 @@ import {
   saveProject,
   type OpenedProject,
   audioPeaks,
+  isMac,
   isTauri,
   mediaDuration,
   mediaUrl,
@@ -776,8 +777,10 @@ export function VideoStudio({
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-    } catch {
-      setLinkError("No microphone, or mpegIO isn't allowed to use it (Windows Settings → Privacy → Microphone)");
+    } catch (err) {
+      const denied = err instanceof DOMException && err.name === "NotAllowedError";
+      const where = isMac ? "System Settings → Privacy & Security → Microphone" : "Windows Settings → Privacy & security → Microphone";
+      setLinkError(denied ? `Allow the microphone for mpegIO in ${where}` : "No working microphone found. Connect one and try again");
       return;
     }
     const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";

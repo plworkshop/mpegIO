@@ -95,17 +95,22 @@ mod tests {
         let img = image::open(&frame).unwrap();
         assert_eq!((img.width(), img.height()), (1280, 720), "full size");
 
-        // A voice recording as the editor makes it (WebM / Opus) becomes 48 kHz WAV.
-        let voice = dir.join("voice.webm");
-        let mut cmd = tc.ffmpeg();
-        cmd.args(["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=1", "-c:a", "libopus"]).arg(&voice);
-        assert!(cmd.status().unwrap().success());
-        let wav = dir.join("voice.wav");
-        let _ = std::fs::remove_file(&wav);
-        audio_to_wav(&tc, &voice, &wav).unwrap();
-        let info = probe(&tc, &wav).unwrap();
-        let audio = info.audio.unwrap();
-        assert_eq!((audio.codec.as_str(), audio.sample_rate), ("pcm_s16le", Some(48_000)));
+        // A voice recording as the editor makes it (WebM / Opus, or fragmented MP4 / AAC on
+        // older macOS) becomes 48 kHz WAV.
+        let recorders: [(&str, &[&str]); 2] =
+            [("webm", &["-c:a", "libopus"]), ("mp4", &["-c:a", "aac", "-movflags", "frag_keyframe+empty_moov"])];
+        for (ext, codec) in recorders {
+            let voice = dir.join(format!("voice.{ext}"));
+            let mut cmd = tc.ffmpeg();
+            cmd.args(["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=1"]).args(codec).arg(&voice);
+            assert!(cmd.status().unwrap().success());
+            let wav = dir.join(format!("voice-{ext}.wav"));
+            let _ = std::fs::remove_file(&wav);
+            audio_to_wav(&tc, &voice, &wav).unwrap();
+            let info = probe(&tc, &wav).unwrap();
+            let audio = info.audio.unwrap();
+            assert_eq!((audio.codec.as_str(), audio.sample_rate), ("pcm_s16le", Some(48_000)), "{ext}");
+        }
         assert!(audio_to_wav(&tc, &clip, &dir.join("silent.wav")).is_err(), "no sound, no recording");
         let _ = std::fs::remove_dir_all(dir);
     }
