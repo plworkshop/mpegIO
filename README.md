@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/plworkshop/mpegIO/releases/latest"><img src="site/media/download-button.png" height="48" alt="Download mpegIO for Windows (.exe)"></a>
   &nbsp;
-  <a href="#macos-apple-silicon--beta"><img src="site/media/download-button-mac.png" height="48" alt="Download mpegIO for Mac (Apple Silicon, .dmg)"></a>
+  <a href="https://github.com/plworkshop/mpegIO/releases/download/v0.1.0/mpegIO_0.1.0_aarch64.dmg"><img src="site/media/download-button-mac.png" height="48" alt="Download mpegIO for Mac (Apple Silicon, .dmg)"></a>
 </p>
 
 <p align="center">

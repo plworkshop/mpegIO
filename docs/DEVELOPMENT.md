@@ -41,6 +41,7 @@ the Windows store (`MPEGIO_SIGN=cert`); see the script header for the variables.
 `MPEGIO_REPO=plworkshop/mpegIO npm run release -- "what changed"` builds the installer, signs the update
 (key: `~/.mpegio-release-keys/updater.key`, keep it secret and backed up) and writes
 `target/release/bundle/latest.json`. Upload both to a GitHub release tagged `v<version>`.
+Then update the Mac button in `README.md`: its link names the version and the `.dmg` file.
 
 
 ## macOS (Apple Silicon)
